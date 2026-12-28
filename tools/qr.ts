@@ -2,7 +2,7 @@ import { writeFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import QRCode from 'qrcode';
 
-export const URL_TURNIER = 'https://kaelus707.github.io/Stammtisch-Turnier/';
+export const URL_TURNIER = 'https://stammtischturnier.github.io/';
 
 export function qrSvg(): Promise<string> {
   return QRCode.toString(URL_TURNIER, {

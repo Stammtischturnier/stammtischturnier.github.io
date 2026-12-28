@@ -1,6 +1,6 @@
 # Stammtisch-Turnier
 
-Live-Seite fürs Stammtischturnier: https://kaelus707.github.io/Stammtisch-Turnier/
+Live-Seite fürs Stammtischturnier: https://stammtischturnier.github.io/
 
 ## Für den Veranstalter
 
@@ -31,7 +31,7 @@ Nach dem Turnier den Sieger in `src/data/history.ts` bei `PAST_WINNERS` ganz obe
 ## Entwicklung
 
     npm install
-    npm run dev        # http://localhost:5173/Stammtisch-Turnier/ (ohne SHEET_ID mit Demo-Daten)
+    npm run dev        # http://localhost:5173/ (ohne SHEET_ID mit Demo-Daten)
     npm test
     npm run check
     npm run template   # Vorlage neu erzeugen
@@ -42,7 +42,7 @@ Einmalig im Repo: Repository öffentlich stellen und unter Settings → Pages �
 
 ## Aushang
 
-Die druckfertige A4-Seite mit QR-Code liegt unter `…/Stammtisch-Turnier/aushang.html` (Knopf „Drucken“). Der QR-Code `public/qr.svg` wird mit `npm run qr` erzeugt.
+Die druckfertige A4-Seite mit QR-Code liegt unter `https://stammtischturnier.github.io/aushang.html` (Knopf „Drucken“). Der QR-Code `public/qr.svg` wird mit `npm run qr` erzeugt.
 
 ## Lizenzen
 
