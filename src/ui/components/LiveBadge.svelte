@@ -1,11 +1,12 @@
 <script lang="ts"></script>
 
-<span class="live"><span class="dot" aria-hidden="true"></span>LIVE</span>
+<span class="live"><span class="dot" aria-hidden="true"></span>LÄUFT GERADE</span>
 
 <style>
   .live {
     display: inline-flex;
     align-items: center;
+    white-space: nowrap;
     gap: 6px;
     padding: 3px 9px;
     border-radius: 999px;
