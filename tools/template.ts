@@ -198,7 +198,7 @@ function rankingSheet(wb: ExcelJS.Workbook) {
 const GUIDE: [topic: string, text: string][] = [
   ['Ergebnis eintragen', 'Blatt „Spielplan“, gelbe Felder „Tore A“ und „Tore B“, eine Zahl pro Feld. Am besten direkt nach dem Abpfiff, denn erst dann springt die Webseite zum nächsten Spiel (spätestens nach etwa 2 Minuten).'],
   ['Vertippt?', 'Einfach die richtige Zahl drüberschreiben. Tabellen, Paarungen und Webseite rechnen sich neu.'],
-  ['Neunmeterschießen', 'Nur in der Finalrunde: das Endergebnis samt Neunmetern eintragen (z. B. 2:2 und 3:1 im Neunmeterschießen = 5:3) und bei „n.N.“ ein x setzen. Ein Unentschieden darf in der Finalrunde nicht stehen bleiben.'],
+  ['n.N. (Neunmeterschießen)', '„n.N.“ heißt „nach Neunmeterschießen“ und gilt nur in der Finalrunde. Endet ein Spiel dort unentschieden, das Endergebnis samt Neunmetern eintragen (z. B. 2:2 und 3:1 im Neunmeterschießen = 5:3) und bei „n.N.“ ein x setzen. Ein Unentschieden darf in der Finalrunde nicht stehen bleiben.'],
   ['Punktgleichheit', 'Rechnet die Tabelle selbst: erst Tordifferenz, dann direkter Vergleich, dann mehr Tore.'],
   ['Los', 'Nur nötig, wenn nach allen Gruppenspielen im Blatt „Gruppe A“ oder „Gruppe B“ der Hinweis „Los ausstehend“ steht. Dann sind Teams in allem gleich. Von Hand losen und im Blatt „Teams“ in der Spalte „Los“ eintragen: 1 für den Gewinner, 2 für den Verlierer (bei drei Teams 1, 2, 3). Die kleinere Zahl steht weiter oben, danach füllen sich die Finalspiele aus. Bei allen anderen Teams bleibt das Feld leer.'],
   ['Farben im Spielplan', 'Gelb = hier eintragen. Blau = Gruppe A, Grün = Gruppe B, Lila = Halbfinale, Grau = Platzierungsspiele, Orange = Finale.'],
