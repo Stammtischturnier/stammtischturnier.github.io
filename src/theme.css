@@ -83,7 +83,7 @@ body {
 
 /* Untere Tab-Leiste */
 .tabs.tabs.tabs { background: color-mix(in srgb, var(--bg) 90%, transparent); backdrop-filter: blur(12px); }
-.tabs.tabs.tabs button { font-family: var(--mono); font-size: 0.68rem; letter-spacing: 0.02em; }
+.tabs.tabs.tabs button { font-family: var(--mono); font-size: min(0.68rem, 2.9vw); letter-spacing: 0.02em; }
 .tabs.tabs.tabs button.active { color: var(--accent); }
 
 /* Live-Badge: dunkle Schrift auf Koralle wie die OpenClaw-Buttons */

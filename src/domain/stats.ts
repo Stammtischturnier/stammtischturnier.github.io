@@ -35,6 +35,8 @@ export function teamStats(matches: ScheduledMatch[]): TeamStats | null {
 
   const totalGoals = played.reduce((s, p) => s + p.hg + p.ag, 0);
   return {
+    games: played.length,
+    teams: rows.map(({ team, goals, games }) => ({ team, goals, games })).sort((a, b) => b.goals - a.goals || byName(a.team, b.team)),
     mostGoals: { teams: rows.filter((r) => r.goals === maxGoals).map((r) => r.team).sort(byName), goals: maxGoals },
     bestDefense: {
       teams: rows.filter((r) => r.avgAgainst === minAgainst).map((r) => r.team).sort(byName),

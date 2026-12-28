@@ -14,6 +14,8 @@ describe('teamStats', () => {
 
   it('berechnet alle Kennzahlen', () => {
     const s = teamStats([g(0, 'A', 'B', 5, 0), g(1, 'C', 'A', 1, 2), g(2, 'B', 'C', 0, 0), g(3, null, 'C', 7, 0)])!;
+    expect(s.games).toBe(3);
+    expect(s.teams).toEqual([{ team: 'A', goals: 7, games: 2 }, { team: 'C', goals: 1, games: 2 }, { team: 'B', goals: 0, games: 2 }]);
     expect(s.mostGoals).toEqual({ teams: ['A'], goals: 7 });
     expect(s.bestDefense).toEqual({ teams: ['A'], perGame: 0.5 });
     expect(s.biggestWin).toEqual({ nr: 1, winner: 'A', loser: 'B', winnerGoals: 5, loserGoals: 0 });
