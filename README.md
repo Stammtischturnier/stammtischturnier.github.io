@@ -20,12 +20,12 @@ Nach dem Turnier den Sieger in `src/data/history.ts` bei `PAST_WINNERS` ganz obe
 - Optional: Eine Zeile `Ort` im Blatt `Einstellungen` (Spalte `Feld` = `Ort`, `Wert` = Veranstaltungsort) zeigt den Ort auf der Seite an.
 - Alles andere rechnet die Tabelle selbst: Gruppen A/B, K.-o.-Paarungen, Turnierbaum und Endplatzierung. Die Webseite zeigt es nur an. Graue Rechenhilfe und Formelzellen nicht überschreiben.
 
-- Spieldauer im Blatt `Einstellungen` ist die Gesamtzeit beider Hälften: `14` = 2 × 7 Minuten, `Spieldauer Finalrunde (Min.)` `16` = 2 × 8 Minuten. Danach richten sich die Regeln; der Abstand der Finalspiele steht in `Abstand Finalrunde (Min.)`.
+- Im Blatt `Einstellungen` stehen je eine Spieldauer und Pause für Gruppenphase und Finalrunde. Spieldauer ist die Gesamtzeit beider Hälften: `14` = 2 × 7 Minuten, `16` = 2 × 8 Minuten. Danach richten sich Regeln und Spielplanzeiten.
 - `Verzug (Min.)` im Blatt `Einstellungen` bleibt normalerweise leer. `15` zeigt alle offenen Spiele 15 Minuten später an, `-10` zehn Minuten früher. Danach wieder löschen.
 
 ### Nach dem Upload prüfen
 
-1. Die Zeiten im Spielplan beginnen mit der Startzeit (Gruppenspiele im Abstand Spieldauer + Pause, Finalrunde im `Abstand Finalrunde`).
+1. Die Zeiten im Spielplan beginnen mit der Startzeit (Abstand jeweils Spieldauer + Pause der Gruppenphase bzw. Finalrunde).
 2. Nach dem Eintragen von zwei Test-Ergebnissen erscheinen die Sieger und die Gruppentabelle ändert sich.
 3. Ist eine Gruppe vollständig eingetragen, steht im Halbfinale ein echter Teamname.
 4. Die Webseite zeigt nach höchstens 2 Minuten (oder nach Tippen auf Aktualisieren) dieselbe Tabelle.

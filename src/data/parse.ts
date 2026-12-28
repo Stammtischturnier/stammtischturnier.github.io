@@ -45,8 +45,8 @@ function parseSettings(rows: Row[], w: string[]): Settings {
   if (!date) w.push('Einstellung „Datum“ fehlt.');
   const startMinutes = parseTime(get('Startzeit'));
   if (startMinutes === null) w.push('Einstellung „Startzeit“ fehlt oder ist ungültig (Format HH:MM).');
-  const matchMinutes = int(get('Spieldauer (Min.)'));
-  if (matchMinutes === null) w.push('Einstellung „Spieldauer (Min.)“ fehlt oder ist ungültig.');
+  const matchMinutes = int(get('Spieldauer Gruppenphase (Min.)'));
+  if (matchMinutes === null) w.push('Einstellung „Spieldauer Gruppenphase (Min.)“ fehlt oder ist ungültig.');
   const delayText = get('Verzug (Min.)');
   const delay = signedInt(delayText.replace(/^\+/, '').replace(/^[–−]/, '-'));
   if (delayText && delay === null) w.push(`Einstellung „Verzug (Min.)“: „${delayText}“ ist keine ganze Zahl, ignoriert.`);

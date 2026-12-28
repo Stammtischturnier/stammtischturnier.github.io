@@ -61,8 +61,8 @@ function planSheet(wb: ExcelJS.Workbook) {
     const open = `OR(I${r}="",J${r}="")`;
     const row = plan.addRow([
       x.nr, x.phase,
-      // Bis zum Beginn von Spiel 21 gilt Spieldauer + Pause, danach der Finalrunden-Abstand
-      fx(`TEXT(TIMEVALUE(Einstellungen!$B$4)+(MIN(A${r}-1,20)*(VALUE(Einstellungen!$B$5)+VALUE(Einstellungen!$B$6))+MAX(A${r}-21,0)*VALUE(Einstellungen!$B$7))/1440,"hh:mm")`),
+      // Bis zum Beginn von Spiel 21 gilt Spieldauer + Pause, danach die Werte der Finalrunde
+      fx(`TEXT(TIMEVALUE(Einstellungen!$B$4)+(MIN(A${r}-1,20)*(VALUE(Einstellungen!$B$5)+VALUE(Einstellungen!$B$6))+MAX(A${r}-21,0)*(VALUE(Einstellungen!$B$7)+VALUE(Einstellungen!$B$8)))/1440,"hh:mm")`),
       x.round, codeA, team('E', labelA), codeB, team('G', labelB), null, null,
       fx(`IF(${open},"",IF(I${r}>J${r},F${r},IF(J${r}>I${r},H${r},"Unentschieden")))`),
       fx(`IF(${open},"",IF(I${r}>J${r},E${r},IF(J${r}>I${r},G${r},"")))`),
@@ -214,10 +214,10 @@ export function buildWorkbook(): ExcelJS.Workbook {
     ['Turniername', '45. Saaldorfer Stammtischturnier', 'Steht als Titel auf der Webseite.'],
     ['Datum', '02.01.2027', 'Format TT.MM.JJJJ. Danach richtet sich der Countdown.'],
     ['Startzeit', '10:00', 'Anpfiff von Spiel 1. Alle Zeiten im Spielplan rechnen sich daraus.'],
-    ['Spieldauer (Min.)', '14', 'Gruppenspiele: beide Hälften zusammen, 14 = 2 × 7 Minuten.'],
-    ['Pause (Min.)', '3', 'Pause zwischen zwei Gruppenspielen.'],
-    ['Abstand Finalrunde (Min.)', '20', 'Von Anpfiff zu Anpfiff ab dem ersten Halbfinale, also Spielzeit und Pause zusammen.'],
-    ['Spieldauer Finalrunde (Min.)', '16', 'Halbfinale, Platzierungsspiele und Finale: beide Hälften zusammen, 16 = 2 × 8 Minuten.'],
+    ['Spieldauer Gruppenphase (Min.)', '14', 'Beide Hälften zusammen: 14 = 2 × 7 Minuten. Gilt für Spiel 1 bis 20.'],
+    ['Pause Gruppenphase (Min.)', '3', 'Pause nach jedem Gruppenspiel.'],
+    ['Spieldauer Finalrunde (Min.)', '16', 'Beide Hälften zusammen: 16 = 2 × 8 Minuten. Gilt ab dem Halbfinale.'],
+    ['Pause Finalrunde (Min.)', '4', 'Pause nach jedem Spiel ab dem Halbfinale.'],
     ['Verzug (Min.)', null, 'Normalerweise leer. 15 = etwa 15 Minuten später, -10 = etwa 10 Minuten früher. Nur die Zahl eintragen. Gilt für alle offenen Spiele, danach wieder löschen.'],
   ]);
   // gviz wählt pro Spalte einen Datentyp und leert Zellen anderer Typen – daher alles als Text

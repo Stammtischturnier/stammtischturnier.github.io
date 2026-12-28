@@ -17,7 +17,7 @@ const base = (): RawSheets => ({
     ['Turniername', 'Test-Turnier'],
     ['Datum', '14.11.2026'],
     ['Startzeit', '14:00'],
-    ['Spieldauer (Min.)', '10'],
+    ['Spieldauer Gruppenphase (Min.)', '10'],
   ]),
   Teams: csv([
     ['Code', 'Team', 'Gruppe', 'Los'],
