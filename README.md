@@ -9,7 +9,7 @@ Live-Seite fürs Stammtischturnier: https://kaelus707.github.io/Stammtisch-Turni
 2. Freigeben → „Jeder mit dem Link“ → **Betrachter**.
 3. Die ID aus der Adresse (`/d/<ID>/edit`) in `src/data/config.ts` bei `SHEET_ID` eintragen und pushen.
 4. Am Turniertag nur noch Teams und Ergebnisse eintragen.
-   Die Seite aktualisiert sich jede Minute selbst.
+   Die Seite aktualisiert sich alle 2 Minuten selbst, solange sie sichtbar ist.
 
 Blattnamen und Spaltenüberschriften nicht ändern.
 
@@ -25,7 +25,7 @@ Nach dem Turnier den Sieger in `src/data/history.ts` bei `PAST_WINNERS` ganz obe
 1. Die Zeiten im Spielplan beginnen mit der Startzeit (Gruppenspiele im Abstand Spieldauer + Pause, Finalrunde im `Abstand Finalrunde`).
 2. Nach dem Eintragen von zwei Test-Ergebnissen erscheinen die Sieger und die Gruppentabelle ändert sich.
 3. Ist eine Gruppe vollständig eingetragen, steht im Halbfinale ein echter Teamname.
-4. Die Webseite zeigt nach höchstens 30 s dieselbe Tabelle.
+4. Die Webseite zeigt nach höchstens 2 Minuten (oder nach Tippen auf Aktualisieren) dieselbe Tabelle.
 5. Test-Ergebnisse wieder löschen.
 
 ## Entwicklung

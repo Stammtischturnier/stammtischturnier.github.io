@@ -74,10 +74,11 @@
       }
     }
     refresh();
-    const poll = setInterval(refresh, REFRESH_MS);
+    // Nur sichtbare Seiten fragen ab, damit viele Zuschauer Google nicht überlasten
     const onVisible = () => {
       if (document.visibilityState === 'visible') refresh();
     };
+    const poll = setInterval(onVisible, REFRESH_MS);
     document.addEventListener('visibilitychange', onVisible);
     // Hash von Hand geändert oder Link auf derselben Seite geöffnet (replaceState löst das nicht aus)
     const onHash = () => (tab = fromHash());
