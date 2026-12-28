@@ -15,7 +15,7 @@
   <div class="meta">
     {#if live}<LiveBadge />{/if}
     <span><span class="nr">Spiel {match.nr}</span> · {match.round}</span>
-    {#if time}<span class="time num">{live ? `Spielstart geplant: ${time}` : time}</span>{/if}
+    {#if time}<span class="time num">{live ? `Spielstart geplant: ${time}` : late ? time : `geplant ${time}`}</span>{/if}
     {#if late}<span class="planned num">geplant {formatTime(match.startMinutes)}</span>{/if}
   </div>
   <div class="teams">
