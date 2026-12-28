@@ -6,6 +6,7 @@
   import { fetchSheets } from '../data/sheets';
   import { buildSnapshot } from '../domain/snapshot';
   import type { Snapshot } from '../domain/types';
+  import Confetti from './components/Confetti.svelte';
   import WarningBox from './components/WarningBox.svelte';
   import { clock } from './format';
   import { theme } from './theme.svelte';
@@ -121,6 +122,9 @@
   <div class="banner" role="status">Offline – Daten {new Date(loadedAt).toDateString() === new Date().toDateString() ? 'von' : `vom ${new Date(loadedAt).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit' })}`} {clock(loadedAt)} Uhr</div>
 {/if}
 {/if}
+
+<!-- Nur beim Wechsel auf einen Sieger, nicht bei jeder Aktualisierung -->
+{#if snapshot?.champion}<Confetti />{/if}
 
 <main class:tv={tab === 'tv'}>
   {#if snapshot}

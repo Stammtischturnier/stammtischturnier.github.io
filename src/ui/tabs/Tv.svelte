@@ -3,6 +3,7 @@
   import { DELAY_SHOW_MIN, formatTime } from '../../domain/schedule';
   import type { Snapshot } from '../../domain/types';
   import { clock } from '../format';
+  import Countdown from '../components/Countdown.svelte';
   import MatchCard from '../components/MatchCard.svelte';
   import StandingsTable from '../components/StandingsTable.svelte';
 
@@ -53,6 +54,7 @@
           <p class="muted">Turnierbeginn</p>
           <p class="big">{snapshot.settings.date}</p>
           <p class="big">{formatTime(snapshot.settings.startMinutes)} Uhr</p>
+          <Countdown settings={snapshot.settings} />
         </section>
       {:else if live}
         <h2 class="section-title">Jetzt</h2>

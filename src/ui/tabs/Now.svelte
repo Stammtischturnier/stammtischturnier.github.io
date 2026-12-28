@@ -2,6 +2,7 @@
   import { restLabel } from '../../domain/rest';
   import { DELAY_SHOW_MIN, formatTime } from '../../domain/schedule';
   import type { Snapshot } from '../../domain/types';
+  import Countdown from '../components/Countdown.svelte';
   import MatchCard from '../components/MatchCard.svelte';
   import RestList from '../components/RestList.svelte';
   import { myTeam } from '../myTeam.svelte';
@@ -27,6 +28,7 @@
     <p class="muted">Turnierbeginn</p>
     <p class="name">{snapshot.settings.date}</p>
     <p class="when">{formatTime(snapshot.settings.startMinutes)} Uhr</p>
+    <Countdown settings={snapshot.settings} />
   </section>
 {:else if live}
   <h2 class="section-title">Jetzt</h2>
