@@ -6,7 +6,6 @@ export interface Settings {
   /** Minuten seit Mitternacht; null, wenn fehlend oder ungültig */
   startMinutes: number | null;
   matchMinutes: number | null;
-  breakMinutes: number;
   /** Veranstaltungsort; leer, wenn nicht gesetzt */
   place: string;
 }
@@ -69,6 +68,8 @@ export interface Side {
 }
 
 export interface ResolvedMatch extends Match {
+  /** aus Spalte Zeit, Minuten seit Mitternacht; null, wenn fehlend oder ungültig */
+  startMinutes: number | null;
   homeSide: Side;
   awaySide: Side;
   winner: string | null;
@@ -80,7 +81,6 @@ export interface ResolvedMatch extends Match {
 export interface ScheduledMatch extends ResolvedMatch {
   /** Position in der nach Nr. sortierten Liste, ab 0 */
   index: number;
-  startMinutes: number | null;
   finished: boolean;
 }
 

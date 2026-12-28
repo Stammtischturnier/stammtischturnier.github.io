@@ -3,11 +3,6 @@ import { isFinished } from './types';
 
 export const sortByNr = <T extends Match>(ms: T[]): T[] => [...ms].sort((a, b) => a.nr - b.nr);
 
-export function plannedStart(index: number, s: Settings): number | null {
-  if (s.startMinutes === null || s.matchMinutes === null) return null;
-  return s.startMinutes + index * (s.matchMinutes + s.breakMinutes);
-}
-
 /** Turnierbeginn als Zeitstempel (Datum TT.MM.JJJJ + Startzeit, Ortszeit des Geräts); null, wenn eins fehlt */
 export function startTimestamp(s: Settings): number | null {
   const d = /^(\d{1,2})\.(\d{1,2})\.(\d{4})$/.exec(s.date);

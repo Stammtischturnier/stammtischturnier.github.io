@@ -2,7 +2,7 @@ import type ExcelJS from 'exceljs';
 import { describe, expect, it } from 'vitest';
 import { calculate } from './calc.ts';
 import { planRows, sideLabel } from './schedule-gen.ts';
-import { buildWorkbook, PLAN_ROW } from './template.ts';
+import { buildWorkbook, PLAN_ROW, TEAMS } from './template.ts';
 
 /** Ergebnis eines Gruppenspiels aus Sicht von Code a eintragen (Heim/Gast egal) */
 function score(wb: ExcelJS.Workbook, a: string, b: string, ga: number, gb: number) {
@@ -46,7 +46,7 @@ describe('buildWorkbook – Aufbau', () => {
     const t = wb.getWorksheet('Teams')!;
     expect(t.getRow(1).values).toEqual([undefined, 'Code', 'Team', 'Gruppe', 'Los']);
     expect(t.getCell('A7').value).toBe('B1');
-    expect(t.getCell('B7').value).toBe('Team B1');
+    expect(t.getCell('B7').value).toBe(TEAMS.B[0]);
     expect(t.getCell('C7').value).toBe('B');
   });
 
@@ -63,7 +63,7 @@ describe('buildWorkbook – Aufbau', () => {
 
   it('formatiert alle Einstellungen als Text, damit gviz keine Werte verwirft', () => {
     const s = wb.getWorksheet('Einstellungen')!;
-    for (let r = 2; r <= 6; r++) {
+    for (let r = 2; r <= 7; r++) {
       expect(typeof s.getCell(r, 2).value).toBe('string');
       expect(s.getCell(r, 2).numFmt).toBe('@');
     }
@@ -79,16 +79,48 @@ describe('buildWorkbook – Aufbau', () => {
 });
 
 describe('buildWorkbook – Formeln', () => {
-  it('berechnet Zeit, Teamnamen und Sieger im Spielplan', () => {
+  it('stimmt mit dem Spielplan der Veranstalter überein', () => {
+    const plan = calculate(buildWorkbook()).table('Spielplan', 'A2:H28').map((r) => `${r[2]} ${r[3]}: ${r[5]} - ${r[7]}`);
+    expect(plan).toEqual([
+      '10:00 Gruppe A: Hausner Hütt’n - Lengauer Hütt’n',
+      '10:17 Gruppe A: Kematinger Hütt’n - Schweea Hütt’n',
+      '10:34 Gruppe B: Moosen - Schign',
+      '10:51 Gruppe B: Abtsdorfer Hütt’n - Junge TGN',
+      '11:08 Gruppe A: Sillersdorf - Hausner Hütt’n',
+      '11:25 Gruppe A: Schweea Hütt’n - Lengauer Hütt’n',
+      '11:42 Gruppe B: Niedei Keller - Moosen',
+      '11:59 Gruppe B: Junge TGN - Schign',
+      '12:16 Gruppe A: Lengauer Hütt’n - Kematinger Hütt’n',
+      '12:33 Gruppe A: Sillersdorf - Schweea Hütt’n',
+      '12:50 Gruppe B: Schign - Abtsdorfer Hütt’n',
+      '13:07 Gruppe B: Niedei Keller - Junge TGN',
+      '13:24 Gruppe A: Hausner Hütt’n - Schweea Hütt’n',
+      '13:41 Gruppe A: Kematinger Hütt’n - Sillersdorf',
+      '13:58 Gruppe B: Moosen - Junge TGN',
+      '14:15 Gruppe B: Abtsdorfer Hütt’n - Niedei Keller',
+      '14:32 Gruppe A: Kematinger Hütt’n - Hausner Hütt’n',
+      '14:49 Gruppe A: Sillersdorf - Lengauer Hütt’n',
+      '15:06 Gruppe B: Abtsdorfer Hütt’n - Moosen',
+      '15:23 Gruppe B: Niedei Keller - Schign',
+      '15:40 Halbfinale 1: 1. Gr. A - 2. Gr. B',
+      '16:00 Halbfinale 2: 1. Gr. B - 2. Gr. A',
+      '16:20 Spiel um Platz 9: 5. Gr. A - 5. Gr. B',
+      '16:40 Spiel um Platz 7: 4. Gr. A - 4. Gr. B',
+      '17:00 Spiel um Platz 5: 3. Gr. A - 3. Gr. B',
+      '17:20 Spiel um Platz 3: Verlierer HF1 - Verlierer HF2',
+      '17:40 Finale: Sieger HF1 - Sieger HF2',
+    ]);
+  });
+
+  it('berechnet Teamnamen und Sieger im Spielplan', () => {
     const wb = buildWorkbook();
     score(wb, 'A1', 'A2', 2, 2);
-    score(wb, 'B1', 'B2', 3, 1);
+    score(wb, 'A3', 'A4', 3, 1);
     const c = calculate(wb);
-    expect([c.get('Spielplan', 'C2'), c.get('Spielplan', 'C3'), c.get('Spielplan', 'C28')]).toEqual(['14:00', '14:12', '19:12']);
-    expect([c.get('Spielplan', 'E2'), c.get('Spielplan', 'F2'), c.get('Spielplan', 'H2')]).toEqual(['A1', 'Team A1', 'Team A2']);
+    expect([c.get('Spielplan', 'E2'), c.get('Spielplan', 'F2'), c.get('Spielplan', 'H2')]).toEqual(['A1', TEAMS.A[0], TEAMS.A[1]]);
     expect(c.get('Spielplan', 'K2')).toBe('Unentschieden');
-    expect(c.get('Spielplan', 'K3')).toBe('Team B1');
-    expect([c.get('Spielplan', 'L3'), c.get('Spielplan', 'M3')]).toEqual(['B1', 'B2']);
+    expect(c.get('Spielplan', 'K3')).toBe(TEAMS.A[2]);
+    expect([c.get('Spielplan', 'L3'), c.get('Spielplan', 'M3')]).toEqual(['A3', 'A4']);
     expect(c.get('Spielplan', 'K4')).toBe('');
   });
 
@@ -96,7 +128,7 @@ describe('buildWorkbook – Formeln', () => {
     const wb = buildWorkbook();
     score(wb, 'A1', 'A2', 1, 0);
     const c = calculate(wb);
-    expect([c.get('Spielplan', 'E23'), c.get('Spielplan', 'F23'), c.get('Spielplan', 'H23')]).toEqual(['', '1. Gr. A', '2. Gr. B']);
+    expect([c.get('Spielplan', 'E22'), c.get('Spielplan', 'F22'), c.get('Spielplan', 'H22')]).toEqual(['', '1. Gr. A', '2. Gr. B']);
     expect(c.get('Spielplan', 'F28')).toBe('Sieger HF1');
     expect(c.get('Gruppe A', 'L2')).toBe('');
     expect(c.get('Gruppe A', 'D2')).toBe(1);
@@ -109,13 +141,13 @@ describe('buildWorkbook – Formeln', () => {
     const a = c.table('Gruppe A', 'A2:L6');
     expect(col(a, 0)).toEqual([1, 2, 3, 4, 5]);
     expect(col(a, 1)).toEqual(['A1', 'A2', 'A3', 'A4', 'A5']);
-    expect(a[0]).toEqual([1, 'A1', 'Team A1', 4, 4, 0, 0, 8, 0, 8, 12, '']);
+    expect(a[0]).toEqual([1, 'A1', TEAMS.A[0], 4, 4, 0, 0, 8, 0, 8, 12, '']);
     expect(a[4].slice(7, 11)).toEqual([0, 8, -8, 0]);
-    expect([c.get('Spielplan', 'E23'), c.get('Spielplan', 'F23'), c.get('Spielplan', 'H23')]).toEqual(['A1', 'Team A1', 'Team B2']);
+    expect([c.get('Spielplan', 'E22'), c.get('Spielplan', 'F22'), c.get('Spielplan', 'H22')]).toEqual(['A1', TEAMS.A[0], TEAMS.B[1]]);
     playKnockoutHomeWins(wb);
     c = calculate(wb);
-    expect([c.get('Spielplan', 'F28'), c.get('Spielplan', 'H28'), c.get('Spielplan', 'K28')]).toEqual(['Team A1', 'Team A2', 'Team A1']);
-    expect([c.get('Spielplan', 'F27'), c.get('Spielplan', 'H27')]).toEqual(['Team B2', 'Team B1']);
+    expect([c.get('Spielplan', 'F28'), c.get('Spielplan', 'H28'), c.get('Spielplan', 'K28')]).toEqual([TEAMS.A[0], TEAMS.B[0], TEAMS.A[0]]);
+    expect([c.get('Spielplan', 'F27'), c.get('Spielplan', 'H27')]).toEqual([TEAMS.B[1], TEAMS.A[1]]);
   });
 
   it('zählt ein halb eingetragenes Ergebnis nicht', () => {
@@ -137,13 +169,13 @@ describe('buildWorkbook – Formeln', () => {
     const end = c.table('Endplatzierung', 'A2:D11');
     expect(col(end, 0)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
     expect(col(end, 1)).toEqual([
-      'Team A1', 'Team A2', 'Team B2', 'Team B1', 'Team A3', 'Team B3', 'Team A4', 'Team B4', 'Team A5', 'Team B5',
+      TEAMS.A[0], TEAMS.B[0], TEAMS.B[1], TEAMS.A[1], TEAMS.A[2], TEAMS.B[2], TEAMS.A[3], TEAMS.B[3], TEAMS.A[4], TEAMS.B[4],
     ]);
-    expect(end[0]).toEqual([1, 'Team A1', 'A', 'Sieger Finale']);
+    expect(end[0]).toEqual([1, TEAMS.A[0], 'A', 'Sieger Finale']);
     expect(end[3][3]).toBe('Verlierer Spiel um Platz 3');
     expect([c.get('Turnierbaum', 'B4'), c.get('Turnierbaum', 'C4'), c.get('Turnierbaum', 'B5'), c.get('Turnierbaum', 'C5')])
-      .toEqual(['Team A1', 1, 'Team B2', 0]);
-    expect(c.get('Turnierbaum', 'E5')).toBe('Team A1');
+      .toEqual([TEAMS.A[0], 1, TEAMS.B[1], 0]);
+    expect(c.get('Turnierbaum', 'E5')).toBe(TEAMS.A[0]);
   });
 
   it('sortiert drei gleichstehende Teams über die Mini-Tabelle', () => {
@@ -166,15 +198,15 @@ describe('buildWorkbook – Formeln', () => {
     for (let i = 1; i <= 5; i++) for (let j = i + 1; j <= 5; j++) score(wb, `B${i}`, `B${j}`, 0, 0);
     let c = calculate(wb);
     expect(col(c.table('Gruppe B', 'A2:L6'), 11)).toEqual(Array(5).fill('Los ausstehend'));
-    expect([c.get('Spielplan', 'G23'), c.get('Spielplan', 'H23')]).toEqual(['', '2. Gr. B (Los ausstehend)']);
-    expect(c.get('Spielplan', 'E23')).toBe('A1');
+    expect([c.get('Spielplan', 'G22'), c.get('Spielplan', 'H22')]).toEqual(['', '2. Gr. B (Los ausstehend)']);
+    expect(c.get('Spielplan', 'E22')).toBe('A1');
 
     const teams = wb.getWorksheet('Teams')!;
     [5, 4, 3, 2, 1].forEach((lot, k) => (teams.getCell(`D${7 + k}`).value = lot));
     c = calculate(wb);
     expect(col(c.table('Gruppe B', 'A2:L6'), 1)).toEqual(['B5', 'B4', 'B3', 'B2', 'B1']);
     expect(col(c.table('Gruppe B', 'A2:L6'), 11)).toEqual(['', '', '', '', '']);
-    expect([c.get('Spielplan', 'G23'), c.get('Spielplan', 'H23')]).toEqual(['B4', 'Team B4']);
+    expect([c.get('Spielplan', 'G22'), c.get('Spielplan', 'H22')]).toEqual(['B4', TEAMS.B[3]]);
   });
 
   it('ordnet bei nur teilweise eingetragenem Los trotzdem alle fünf Plätze', () => {
@@ -189,6 +221,6 @@ describe('buildWorkbook – Formeln', () => {
     expect(col(a, 1).slice(0, 2)).toEqual(['A1', 'A2']);
     expect(new Set(col(a, 1)).size).toBe(5);
     expect(col(a, 11)).toEqual(Array(5).fill('Los ausstehend'));
-    expect(c.get('Spielplan', 'F23')).toBe('1. Gr. A (Los ausstehend)');
+    expect(c.get('Spielplan', 'F22')).toBe('1. Gr. A (Los ausstehend)');
   });
 });

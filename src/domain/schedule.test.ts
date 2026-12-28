@@ -1,24 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import { m, settings } from './fixtures';
-import { findLast, findLive, findNext, delayMinutes, formatTime, plannedStart, sortByNr, startTimestamp } from './schedule';
+import { findLast, findLive, findNext, delayMinutes, formatTime, sortByNr, startTimestamp } from './schedule';
 
 describe('schedule', () => {
   it('sortiert nach Nr.', () => {
     expect(sortByNr([m(3, 'a', 'b'), m(1, 'c', 'd'), m(2, 'e', 'f')]).map((x) => x.nr)).toEqual([1, 2, 3]);
   });
 
-  it('berechnet die geplante Uhrzeit aus Start, Spieldauer und Pause', () => {
-    expect(plannedStart(0, settings())).toBe(840);
-    expect(formatTime(plannedStart(2, settings()))).toBe('14:24');
-  });
-
-  it('liefert null, wenn Startzeit oder Spieldauer fehlt', () => {
-    expect(plannedStart(1, settings({ startMinutes: null }))).toBeNull();
-    expect(plannedStart(1, settings({ matchMinutes: null }))).toBeNull();
+  it('formatiert Uhrzeiten, auch fehlende und über Mitternacht hinaus', () => {
+    expect(formatTime(864)).toBe('14:24');
     expect(formatTime(null)).toBe('–');
-  });
-
-  it('formatiert über Mitternacht hinaus', () => {
     expect(formatTime(24 * 60 + 10)).toBe('00:10');
   });
 

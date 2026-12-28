@@ -20,10 +20,10 @@ describe('Demo-Daten', () => {
     expect(data.teams).toHaveLength(10);
     expect(s.matches).toHaveLength(27);
     expect(s.liveIndex).toBe(11);
-    expect(s.matches[11]).toMatchObject({ nr: 12, startMinutes: 840 + 11 * 12 });
-    expect(s.tables[0].rows[0].team).toBe('FC Bierbauch');
-    expect(s.tables[1].rows[0].team).toBe('Trachtler');
-    expect(s.matches[21].homeSide).toEqual({ team: null, label: '1. Gr. A' });
+    expect(s.matches[11]).toMatchObject({ nr: 12, startMinutes: 600 + 11 * 17 });
+    expect(s.tables[0].rows[0].team).toBe('Alte Herren');
+    expect(s.tables[1].rows[0].team).toBe('Feuerwehr');
+    expect(s.matches[20].homeSide).toEqual({ team: null, label: '1. Gr. A' });
     expect(s.champion).toBeNull();
   });
 

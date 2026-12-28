@@ -1,5 +1,5 @@
 import { restOverview } from './rest';
-import { delayMinutes, findLast, findLive, findNext, plannedStart, sortByNr, startTimestamp } from './schedule';
+import { delayMinutes, findLast, findLive, findNext, sortByNr, startTimestamp } from './schedule';
 import { teamStats } from './stats';
 import type { ScheduledMatch, Snapshot, TournamentData } from './types';
 import { isFinished } from './types';
@@ -8,7 +8,7 @@ import { isFinished } from './types';
 export function buildSnapshot(data: TournamentData, parseWarnings: string[] = [], now = Date.now()): Snapshot {
   const warnings = [...parseWarnings];
   const matches: ScheduledMatch[] = sortByNr(data.matches).map((x, index) => ({
-    ...x, index, startMinutes: plannedStart(index, data.settings), finished: isFinished(x),
+    ...x, index, finished: isFinished(x),
   }));
   for (const x of matches) if (x.undecided) warnings.push(`Spiel ${x.nr}: Unentschieden im K.-o.-Spiel – Sieger unbestimmt.`);
   const liveIndex = findLive(matches);

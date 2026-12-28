@@ -22,7 +22,7 @@ Nach dem Turnier den Sieger in `src/data/history.ts` bei `PAST_WINNERS` ganz obe
 
 ### Nach dem Upload prüfen
 
-1. Die Zeiten im Spielplan beginnen mit der Startzeit.
+1. Die Zeiten im Spielplan beginnen mit der Startzeit (Gruppenspiele im Abstand Spieldauer + Pause, Finalrunde im `Abstand Finalrunde`).
 2. Nach dem Eintragen von zwei Test-Ergebnissen erscheinen die Sieger und die Gruppentabelle ändert sich.
 3. Ist eine Gruppe vollständig eingetragen, steht im Halbfinale ein echter Teamname.
 4. Die Webseite zeigt nach höchstens 30 s dieselbe Tabelle.

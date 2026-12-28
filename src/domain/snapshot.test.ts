@@ -4,7 +4,7 @@ import { buildSnapshot } from './snapshot';
 import type { ResolvedMatch, TournamentData } from './types';
 
 const match = (nr: number, home: string, away: string, score?: [number, number], extra: Partial<ResolvedMatch> = {}): ResolvedMatch => ({
-  nr, round: 'Test', group: null, home, away, homeGoals: score?.[0] ?? null, awayGoals: score?.[1] ?? null, penalties: false,
+  nr, startMinutes: 840 + (nr - 1) * 12, round: 'Test', group: null, home, away, homeGoals: score?.[0] ?? null, awayGoals: score?.[1] ?? null, penalties: false,
   homeSide: { team: home, label: home }, awaySide: { team: away, label: away }, winner: null, loser: null, undecided: false,
   ...extra,
 });
@@ -14,7 +14,7 @@ const data = (matches: ResolvedMatch[], ranking: (string | null)[] = []): Tourna
 });
 
 describe('buildSnapshot', () => {
-  it('sortiert nach Nr., plant Startzeiten und findet das laufende Spiel', () => {
+  it('sortiert nach Nr., übernimmt Startzeiten und findet das laufende Spiel', () => {
     const s = buildSnapshot(data([match(2, 'X', 'Y'), match(1, 'X', 'Y', [1, 0])]));
     expect(s.matches.map((x) => [x.nr, x.startMinutes, x.finished])).toEqual([[1, 840, true], [2, 852, false]]);
     expect(s.liveIndex).toBe(1);

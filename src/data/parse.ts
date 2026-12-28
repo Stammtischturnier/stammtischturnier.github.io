@@ -47,10 +47,7 @@ function parseSettings(rows: Row[], w: string[]): Settings {
   if (startMinutes === null) w.push('Einstellung „Startzeit“ fehlt oder ist ungültig (Format HH:MM).');
   const matchMinutes = int(get('Spieldauer (Min.)'));
   if (matchMinutes === null) w.push('Einstellung „Spieldauer (Min.)“ fehlt oder ist ungültig.');
-  const rawBreak = get('Pause (Min.)');
-  const breakMinutes = rawBreak === '' ? 2 : int(rawBreak);
-  if (breakMinutes === null) w.push('Einstellung „Pause (Min.)“ ist ungültig, verwende 2.');
-  return { name: name || 'Stammtischturnier', date, startMinutes, matchMinutes, breakMinutes: breakMinutes ?? 2, place: get('Ort') };
+  return { name: name || 'Stammtischturnier', date, startMinutes, matchMinutes, place: get('Ort') };
 }
 
 function parseTeams(rows: Row[], w: string[]): Team[] {
@@ -113,10 +110,12 @@ function parseMatches(rows: Row[], teams: Team[], w: string[]): ResolvedMatch[] 
     const loser = winner === null ? null : winner === homeSide.team ? awaySide.team : homeSide.team;
     const finished = homeGoals !== null && awayGoals !== null;
     matches.push({
-      nr, round: r['Runde'], group, home, away, homeGoals, awayGoals, penalties: penalties && !group, homeSide, awaySide, winner, loser,
+      nr, startMinutes: parseTime(r['Zeit']), round: r['Runde'], group, home, away, homeGoals, awayGoals, penalties: penalties && !group, homeSide, awaySide, winner, loser,
       undecided: group === null && finished && r['Sieger'] === 'Unentschieden',
     });
   }
+  const noTime = matches.filter((m) => m.startMinutes === null).map((m) => m.nr);
+  if (noTime.length) w.push(`Spielplan: Zeit fehlt oder ist ungültig bei Spiel ${noTime.join(', ')}.`);
   return matches;
 }
 
@@ -150,7 +149,7 @@ export function parseTournament(raw: RawSheets): { data: TournamentData; warning
   const settings = parseSettings(table(raw.Einstellungen, 'Einstellungen', ['Feld', 'Wert'], w), w);
   const teams = parseTeams(table(raw.Teams, 'Teams', ['Team', 'Gruppe'], w), w);
   const matches = parseMatches(
-    table(raw.Spielplan, 'Spielplan', ['Nr.', 'Runde', 'Team A', 'Team B', 'Tore A', 'Tore B', 'Sieger'], w), teams, w,
+    table(raw.Spielplan, 'Spielplan', ['Nr.', 'Zeit', 'Runde', 'Team A', 'Team B', 'Tore A', 'Tore B', 'Sieger'], w), teams, w,
   );
   const groupCols = ['Platz', 'Team', 'Sp', 'S', 'U', 'N', 'Tore', 'Gegentore', 'Diff', 'Pkt', 'Hinweis'];
   const tables = (['A', 'B'] as const).map((g) => parseGroup(table(raw[`Gruppe ${g}`], `Gruppe ${g}`, groupCols, w), g, w));

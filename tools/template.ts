@@ -6,8 +6,13 @@ import { planRows, sideLabel, type Group, type PlanSide } from './schedule-gen.t
 /** Zeile im Blatt Teams: A1–A5 in Zeile 2–6, B1–B5 in Zeile 7–11 */
 export const teamRow = (group: Group, i: number): number => 2 + (group === 'B' ? 5 : 0) + i;
 
+export const TEAMS: Record<Group, string[]> = {
+  A: ['Hausner Hütt’n', 'Lengauer Hütt’n', 'Kematinger Hütt’n', 'Schweea Hütt’n', 'Sillersdorf'],
+  B: ['Moosen', 'Schign', 'Abtsdorfer Hütt’n', 'Junge TGN', 'Niedei Keller'],
+};
+
 const ROWS = planRows();
-/** Spielplan-Zeile einer Runde, z. B. „Halbfinale 1“ → 23 */
+/** Spielplan-Zeile einer Runde, z. B. „Halbfinale 1“ → 22 */
 export const PLAN_ROW = (round: string): number => 2 + ROWS.findIndex((x) => x.round === round);
 
 export const fx = (formula: string) => ({ formula }) as ExcelJS.CellFormulaValue;
@@ -51,7 +56,8 @@ function planSheet(wb: ExcelJS.Workbook) {
     const open = `OR(I${r}="",J${r}="")`;
     const row = plan.addRow([
       x.nr, x.phase,
-      fx(`TEXT(TIMEVALUE(Einstellungen!$B$4)+(A${r}-1)*(VALUE(Einstellungen!$B$5)+VALUE(Einstellungen!$B$6))/1440,"hh:mm")`),
+      // Bis zum Beginn von Spiel 21 gilt Spieldauer + Pause, danach der Finalrunden-Abstand
+      fx(`TEXT(TIMEVALUE(Einstellungen!$B$4)+(MIN(A${r}-1,20)*(VALUE(Einstellungen!$B$5)+VALUE(Einstellungen!$B$6))+MAX(A${r}-21,0)*VALUE(Einstellungen!$B$7))/1440,"hh:mm")`),
       x.round, codeA, team('E', labelA), codeB, team('G', labelB), null, null,
       fx(`IF(${open},"",IF(I${r}>J${r},F${r},IF(J${r}>I${r},H${r},"Unentschieden")))`),
       fx(`IF(${open},"",IF(I${r}>J${r},E${r},IF(J${r}>I${r},G${r},"")))`),
@@ -187,13 +193,14 @@ export function buildWorkbook(): ExcelJS.Workbook {
   // Zellen haben keine gespeicherten Ergebnisse – Excel muss beim Öffnen selbst rechnen
   wb.calcProperties.fullCalcOnLoad = true;
 
-  const settings = sheet(wb, 'Einstellungen', [['Feld', 22], ['Wert', 30]]);
+  const settings = sheet(wb, 'Einstellungen', [['Feld', 30], ['Wert', 30]]);
   settings.addRows([
-    ['Turniername', 'Stammtischturnier 2026'],
-    ['Datum', '14.11.2026'],
-    ['Startzeit', '14:00'],
-    ['Spieldauer (Min.)', '10'],
-    ['Pause (Min.)', '2'],
+    ['Turniername', '45. Saaldorfer Stammtischturnier'],
+    ['Datum', '02.01.2027'],
+    ['Startzeit', '10:00'],
+    ['Spieldauer (Min.)', '14'],
+    ['Pause (Min.)', '3'],
+    ['Abstand Finalrunde (Min.)', '20'],
   ]);
   // gviz wählt pro Spalte einen Datentyp und leert Zellen anderer Typen – daher alles als Text
   settings.getColumn(2).eachCell((c) => (c.numFmt = '@'));
@@ -201,7 +208,7 @@ export function buildWorkbook(): ExcelJS.Workbook {
   const teams = sheet(wb, 'Teams', [['Code', 6], ['Team', 24], ['Gruppe', 8], ['Los', 6]]);
   for (const g of ['A', 'B'] as const)
     for (let i = 1; i <= 5; i++) {
-      const row = teams.addRow([`${g}${i}`, `Team ${g}${i}`, g, null]);
+      const row = teams.addRow([`${g}${i}`, TEAMS[g][i - 1], g, null]);
       row.getCell(2).fill = INPUT;
       row.getCell(4).fill = INPUT;
     }
