@@ -1,6 +1,6 @@
 <script lang="ts">
   import { restLabel } from '../../domain/rest';
-  import { DELAY_SHOW_MIN, formatTime } from '../../domain/schedule';
+  import { delayLabel, formatTime } from '../../domain/schedule';
   import type { Snapshot } from '../../domain/types';
   import Countdown from '../components/Countdown.svelte';
   import MatchCard from '../components/MatchCard.svelte';
@@ -32,7 +32,7 @@
   </section>
 {:else if live}
   <h2 class="section-title">Jetzt</h2>
-  {#if snapshot.delay >= DELAY_SHOW_MIN}<p class="delay num">ca. {snapshot.delay} Min. Verzug</p>{/if}
+  {#if snapshot.delay}<p class="delay num">{delayLabel(snapshot.delay)}</p>{/if}
   <MatchCard match={live} live />
 {:else}
   <section class="card champion">

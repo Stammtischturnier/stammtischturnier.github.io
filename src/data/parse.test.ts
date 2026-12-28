@@ -38,11 +38,26 @@ const base = (): RawSheets => ({
 });
 
 describe('parseTournament', () => {
+  it('liest den Verzug mit Vorzeichen und meldet ungültige Werte', () => {
+    const read = (v: string) => {
+      const raw = base();
+      raw.Einstellungen += `\n"Verzug (Min.)","${v}"`;
+      const { data, warnings } = parseTournament(raw);
+      return [data.settings.delay, warnings.length];
+    };
+    expect(read('')).toEqual([0, 0]);
+    expect(read('15')).toEqual([15, 0]);
+    expect(read('+15')).toEqual([15, 0]);
+    expect(read('-10')).toEqual([-10, 0]);
+    expect(read('−10')).toEqual([-10, 0]);
+    expect(read('15 Min')).toEqual([0, 1]);
+  });
+
   it('liest gültige Daten ohne Warnungen', () => {
     const { data, warnings } = parseTournament(base());
     expect(warnings).toEqual([]);
     expect(data.settings).toEqual({
-      name: 'Test-Turnier', date: '14.11.2026', startMinutes: 840, matchMinutes: 10, finalMinutes: 10, place: '',
+      name: 'Test-Turnier', date: '14.11.2026', startMinutes: 840, matchMinutes: 10, finalMinutes: 10, delay: 0, place: '',
     });
     const raw = base();
     raw.Einstellungen += '\n"Spieldauer Finalrunde (Min.)","16"';

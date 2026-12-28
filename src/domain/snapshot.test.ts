@@ -33,30 +33,15 @@ describe('buildSnapshot', () => {
     expect(buildSnapshot(data([match(1, 'X', 'Y', [1, 0]), match(2, 'X', 'Y')]), [], before).started).toBe(true);
   });
 
-  it('berechnet den Verzug nur bei laufendem, überzogenem Spiel', () => {
-    const d = data([match(1, 'X', 'Y', [1, 0]), match(2, 'X', 'Y')]);
-    expect(buildSnapshot(d, [], new Date(2026, 10, 14, 14, 11).getTime()).delay).toBe(0);
-    // Spiel 2: geplant 14:12-14:22, um 14:34 sind es 12 Minuten
-    expect(buildSnapshot(d, [], new Date(2026, 10, 14, 14, 34).getTime()).delay).toBe(12);
-    expect(buildSnapshot(data([match(1, 'X', 'Y')]), [], new Date(2026, 10, 14, 13, 0).getTime()).delay).toBe(0);
-  });
-
-  it('rechnet den Verzug in der Finalrunde mit deren Spieldauer', () => {
-    const at = new Date(2026, 10, 14, 14, 34).getTime(); // Spiel 2: geplant 14:12
-    const delay = (group: 'A' | null) => {
-      const d = data([match(1, 'X', 'Y', [1, 0]), { ...match(2, 'X', 'Y'), group }]);
-      d.settings = { ...d.settings, finalMinutes: 16 };
-      return buildSnapshot(d, [], at).delay;
-    };
-    expect(delay('A')).toBe(12);
-    expect(delay(null)).toBe(6);
-  });
-
-  it('zeigt keinen Verzug, wenn ein späteres Spiel schon ein Ergebnis hat oder nicht Turniertag ist', () => {
-    const skipped = data([match(1, 'X', 'Y'), match(2, 'X', 'Y', [1, 0])]);
-    expect(buildSnapshot(skipped, [], new Date(2026, 10, 14, 16, 0).getTime()).delay).toBe(0);
-    const d = data([match(1, 'X', 'Y', [1, 0]), match(2, 'X', 'Y')]);
-    expect(buildSnapshot(d, [], new Date(2026, 10, 15, 14, 34).getTime()).delay).toBe(0);
+  it('übernimmt nur den eingetragenen Verzug, nicht ein fehlendes Ergebnis', () => {
+    const late = new Date(2026, 10, 14, 16, 0).getTime();
+    const d = data([match(1, 'X', 'Y')]);
+    expect(buildSnapshot(d, [], late).delay).toBe(0);
+    d.settings = settings({ delay: -10 });
+    expect(buildSnapshot(d, [], late).delay).toBe(-10);
+    const over = data([match(1, 'X', 'Y', [1, 0])]);
+    over.settings = settings({ delay: 15 });
+    expect(buildSnapshot(over, [], late).delay).toBe(0);
   });
 
   it('übernimmt Tabellen und Endplatzierung aus den Daten', () => {

@@ -1,13 +1,13 @@
 <script lang="ts">
-  import { DELAY_SHOW_MIN, formatTime } from '../../domain/schedule';
+  import { formatTime } from '../../domain/schedule';
   import type { ScheduledMatch } from '../../domain/types';
   import { myTeam } from '../myTeam.svelte';
   import LiveBadge from './LiveBadge.svelte';
 
   let { match, live = false, delay = 0 }: { match: ScheduledMatch; live?: boolean; delay?: number } = $props();
-  const late = $derived(delay >= DELAY_SHOW_MIN && !live && !match.finished && match.startMinutes !== null);
+  const shifted = $derived(delay !== 0 && !live && !match.finished && match.startMinutes !== null);
   const time = $derived(
-    match.startMinutes === null ? null : `${late ? '~' : ''}${formatTime(match.startMinutes + (late ? delay : 0))} Uhr`,
+    match.startMinutes === null ? null : `${shifted ? '~' : ''}${formatTime(match.startMinutes + (shifted ? delay : 0))} Uhr`,
   );
 </script>
 
@@ -15,8 +15,8 @@
   <div class="meta">
     {#if live}<LiveBadge />{/if}
     <span><span class="nr">Spiel {match.nr}</span> · {match.round}</span>
-    {#if time}<span class="time num">{live ? `Spielstart geplant: ${time}` : late ? time : `geplant ${time}`}</span>{/if}
-    {#if late}<span class="planned num">geplant {formatTime(match.startMinutes)}</span>{/if}
+    {#if time}<span class="time num">{live ? `Spielstart geplant: ${time}` : shifted ? time : `geplant ${time}`}</span>{/if}
+    {#if shifted}<span class="planned num">geplant {formatTime(match.startMinutes)}</span>{/if}
   </div>
   <div class="teams">
     <span class="team home" class:pending={!match.homeSide.team} class:mine={match.homeSide.team === myTeam.name} class:winner={match.winner !== null && match.winner === match.homeSide.team}>{match.homeSide.label}</span>

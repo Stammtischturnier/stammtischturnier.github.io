@@ -47,7 +47,10 @@ function parseSettings(rows: Row[], w: string[]): Settings {
   if (startMinutes === null) w.push('Einstellung „Startzeit“ fehlt oder ist ungültig (Format HH:MM).');
   const matchMinutes = int(get('Spieldauer (Min.)'));
   if (matchMinutes === null) w.push('Einstellung „Spieldauer (Min.)“ fehlt oder ist ungültig.');
-  return { name: name || 'Stammtischturnier', date, startMinutes, matchMinutes, finalMinutes: int(get('Spieldauer Finalrunde (Min.)')) ?? matchMinutes, place: get('Ort') };
+  const delayText = get('Verzug (Min.)');
+  const delay = signedInt(delayText.replace(/^\+/, '').replace(/^[–−]/, '-'));
+  if (delayText && delay === null) w.push(`Einstellung „Verzug (Min.)“: „${delayText}“ ist keine ganze Zahl, ignoriert.`);
+  return { name: name || 'Stammtischturnier', date, startMinutes, matchMinutes, finalMinutes: int(get('Spieldauer Finalrunde (Min.)')) ?? matchMinutes, delay: delay ?? 0, place: get('Ort') };
 }
 
 function parseTeams(rows: Row[], w: string[]): Team[] {

@@ -1,5 +1,5 @@
 import { restOverview } from './rest';
-import { delayMinutes, findLast, findLive, findNext, sortByNr, startTimestamp } from './schedule';
+import { findLast, findLive, findNext, sortByNr, startTimestamp } from './schedule';
 import { teamStats } from './stats';
 import type { ScheduledMatch, Snapshot, TournamentData } from './types';
 import { isFinished } from './types';
@@ -17,21 +17,13 @@ export function buildSnapshot(data: TournamentData, parseWarnings: string[] = []
   const startsAt = startTimestamp(data.settings);
   // Vor dem ersten Ergebnis und vor der Startzeit läuft noch nichts
   const started = lastIndex !== null || startsAt === null || now >= startsAt;
-  const d = new Date(now);
-  // Verzug nur am Turniertag und solange kein späteres Spiel schon ein Ergebnis hat (vergessenes Ergebnis)
-  const sameDay = startsAt === null || new Date(startsAt).toDateString() === d.toDateString();
-  const skipped = lastIndex !== null && liveIndex !== null && lastIndex > liveIndex;
-  const live = liveIndex === null ? null : matches[liveIndex];
-  const delay = started && live && sameDay && !skipped
-    ? delayMinutes(live.startMinutes, live.group ? data.settings.matchMinutes : data.settings.finalMinutes, d.getHours() * 60 + d.getMinutes())
-    : 0;
   return {
     settings: data.settings,
     tables: data.tables,
     matches,
     liveIndex,
     started,
-    delay,
+    delay: liveIndex === null ? 0 : data.settings.delay,
     nextIndices: started ? findNext(matches, liveIndex) : [0, 1].filter((i) => i < matches.length),
     lastIndex,
     rest: restOverview(data.teams, matches, liveIndex, ranking),

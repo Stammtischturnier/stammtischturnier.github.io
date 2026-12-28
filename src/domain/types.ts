@@ -8,6 +8,8 @@ export interface Settings {
   matchMinutes: number | null;
   /** Spieldauer der K.-o.-Spiele; ohne eigene Einstellung wie matchMinutes */
   finalMinutes: number | null;
+  /** Von Hand eingetragen: Minuten später (positiv) oder früher (negativ) als geplant, sonst 0 */
+  delay: number;
   /** Veranstaltungsort; leer, wenn nicht gesetzt */
   place: string;
 }
@@ -116,7 +118,7 @@ export interface Snapshot {
   liveIndex: number | null;
   /** false vor Startzeit und erstem Ergebnis: dann ist kein Spiel live */
   started: boolean;
-  /** Minuten Verzug gegenüber Plan (0, wenn nichts läuft oder pünktlich) */
+  /** Verzug laut Einstellung; 0, wenn alle Spiele beendet sind */
   delay: number;
   nextIndices: number[];
   lastIndex: number | null;

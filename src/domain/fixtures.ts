@@ -2,7 +2,7 @@
 import type { Group, GroupTable, Match, ScheduledMatch, Settings, Team } from './types';
 
 export const settings = (over: Partial<Settings> = {}): Settings => ({
-  name: 'Test', date: '14.11.2026', startMinutes: 14 * 60, matchMinutes: 10, finalMinutes: 10, place: '', ...over,
+  name: 'Test', date: '14.11.2026', startMinutes: 14 * 60, matchMinutes: 10, finalMinutes: 10, delay: 0, place: '', ...over,
 });
 
 export const team = (name: string, group: Group): Team => ({ name, group });

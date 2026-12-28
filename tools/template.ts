@@ -202,9 +202,10 @@ export function buildWorkbook(): ExcelJS.Workbook {
     ['Pause (Min.)', '3'],
     ['Abstand Finalrunde (Min.)', '20'],
     ['Spieldauer Finalrunde (Min.)', '16'],
+    ['Verzug (Min.)', null],
   ]);
   // gviz wählt pro Spalte einen Datentyp und leert Zellen anderer Typen – daher alles als Text
-  settings.getColumn(2).eachCell((c) => (c.numFmt = '@'));
+  settings.getColumn(2).eachCell({ includeEmpty: true }, (c) => (c.numFmt = '@'));
 
   const teams = sheet(wb, 'Teams', [['Code', 6], ['Team', 24], ['Gruppe', 8], ['Los', 6]]);
   for (const g of ['A', 'B'] as const)

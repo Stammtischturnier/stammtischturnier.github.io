@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { DELAY_SHOW_MIN, formatTime } from '../../domain/schedule';
+  import { delayLabel, formatTime } from '../../domain/schedule';
   import type { Snapshot } from '../../domain/types';
   import { clock } from '../format';
   import Countdown from '../components/Countdown.svelte';
@@ -65,7 +65,7 @@
         </section>
       {:else if live}
         <h2 class="section-title">Jetzt</h2>
-        {#if snapshot.delay >= DELAY_SHOW_MIN}<p class="delay num">ca. {snapshot.delay} Min. Verzug</p>{/if}
+        {#if snapshot.delay}<p class="delay num">{delayLabel(snapshot.delay)}</p>{/if}
         <MatchCard match={live} live />
       {:else if over}
         <section class="card champion">

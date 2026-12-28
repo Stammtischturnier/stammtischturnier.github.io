@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { DELAY_SHOW_MIN, formatTime } from '../../domain/schedule';
+  import { formatTime } from '../../domain/schedule';
   import type { ScheduledMatch } from '../../domain/types';
   import { myTeam } from '../myTeam.svelte';
 
@@ -16,7 +16,7 @@
   <div class="box" class:live={liveIndex !== null && m.index === liveIndex}>
     <div class="round">
       Spiel {m.nr} · {m.round}
-      {#if !m.finished && m.startMinutes !== null}<span class="num">{delay >= DELAY_SHOW_MIN ? '~' + formatTime(m.startMinutes + delay) : `geplant ${formatTime(m.startMinutes)}`}</span>{/if}
+      {#if !m.finished && m.startMinutes !== null}<span class="num">{delay ? '~' + formatTime(m.startMinutes + delay) : `geplant ${formatTime(m.startMinutes)}`}</span>{/if}
     </div>
     {#each [{ side: m.homeSide, goals: m.homeGoals }, { side: m.awaySide, goals: m.awayGoals }] as { side, goals }}
       <div class="row" class:pending={!side.team} class:mine={side.team === myTeam.name} class:winner={m.winner !== null && m.winner === side.team}>

@@ -20,7 +20,8 @@ Nach dem Turnier den Sieger in `src/data/history.ts` bei `PAST_WINNERS` ganz obe
 - Optional: Eine Zeile `Ort` im Blatt `Einstellungen` (Spalte `Feld` = `Ort`, `Wert` = Veranstaltungsort) zeigt den Ort auf der Seite an.
 - Alles andere rechnet die Tabelle selbst: Gruppen A/B, K.-o.-Paarungen, Turnierbaum und Endplatzierung. Die Webseite zeigt es nur an. Graue Rechenhilfe und Formelzellen nicht überschreiben.
 
-- Spieldauer im Blatt `Einstellungen` ist die Gesamtzeit beider Hälften: `14` = 2 × 7 Minuten, `Spieldauer Finalrunde (Min.)` `16` = 2 × 8 Minuten. Danach richten sich Regeln und Verzugsanzeige; der Abstand der Finalspiele steht in `Abstand Finalrunde (Min.)`.
+- Spieldauer im Blatt `Einstellungen` ist die Gesamtzeit beider Hälften: `14` = 2 × 7 Minuten, `Spieldauer Finalrunde (Min.)` `16` = 2 × 8 Minuten. Danach richten sich die Regeln; der Abstand der Finalspiele steht in `Abstand Finalrunde (Min.)`.
+- `Verzug (Min.)` im Blatt `Einstellungen` bleibt normalerweise leer. `15` zeigt alle offenen Spiele 15 Minuten später an, `-10` zehn Minuten früher. Danach wieder löschen.
 
 ### Nach dem Upload prüfen
 
