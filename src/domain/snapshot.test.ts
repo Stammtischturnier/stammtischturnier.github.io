@@ -41,6 +41,17 @@ describe('buildSnapshot', () => {
     expect(buildSnapshot(data([match(1, 'X', 'Y')]), [], new Date(2026, 10, 14, 13, 0).getTime()).delay).toBe(0);
   });
 
+  it('rechnet den Verzug in der Finalrunde mit deren Spieldauer', () => {
+    const at = new Date(2026, 10, 14, 14, 34).getTime(); // Spiel 2: geplant 14:12
+    const delay = (group: 'A' | null) => {
+      const d = data([match(1, 'X', 'Y', [1, 0]), { ...match(2, 'X', 'Y'), group }]);
+      d.settings = { ...d.settings, finalMinutes: 16 };
+      return buildSnapshot(d, [], at).delay;
+    };
+    expect(delay('A')).toBe(12);
+    expect(delay(null)).toBe(6);
+  });
+
   it('zeigt keinen Verzug, wenn ein späteres Spiel schon ein Ergebnis hat oder nicht Turniertag ist', () => {
     const skipped = data([match(1, 'X', 'Y'), match(2, 'X', 'Y', [1, 0])]);
     expect(buildSnapshot(skipped, [], new Date(2026, 10, 14, 16, 0).getTime()).delay).toBe(0);

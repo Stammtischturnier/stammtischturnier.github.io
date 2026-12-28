@@ -42,8 +42,11 @@ describe('parseTournament', () => {
     const { data, warnings } = parseTournament(base());
     expect(warnings).toEqual([]);
     expect(data.settings).toEqual({
-      name: 'Test-Turnier', date: '14.11.2026', startMinutes: 840, matchMinutes: 10, place: '',
+      name: 'Test-Turnier', date: '14.11.2026', startMinutes: 840, matchMinutes: 10, finalMinutes: 10, place: '',
     });
+    const raw = base();
+    raw.Einstellungen += '\n"Spieldauer Finalrunde (Min.)","16"';
+    expect(parseTournament(raw).data.settings).toMatchObject({ matchMinutes: 10, finalMinutes: 16 });
     expect(data.teams).toEqual([
       { name: 'Rot', group: 'A' }, { name: 'Blau', group: 'A' }, { name: 'Grün', group: 'B' }, { name: 'Gelb', group: 'B' },
     ]);

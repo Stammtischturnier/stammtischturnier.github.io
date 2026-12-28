@@ -5,6 +5,9 @@
   let { settings: s }: { settings: Settings } = $props();
   const where = $derived([s.date, s.place].filter(Boolean).join(' · '));
 
+  const times = $derived(([['Gruppenspiele', s.matchMinutes], ['Finalrunde', s.finalMinutes]] as const).filter(([, min]) => min !== null));
+  const half = (min: number | null) => ((min ?? 0) / 2).toLocaleString('de-DE');
+
   const TIEBREAK: [title: string, detail?: string][] = [
     ['Tordifferenz'],
     ['Direkter Vergleich', 'wer das Spiel gegeneinander gewonnen hat'],
@@ -20,14 +23,14 @@
 
 <h2 class="section-title">Regeln</h2>
 <div class="stack">
-  {#if s.startMinutes !== null || s.matchMinutes !== null}
+  {#if s.startMinutes !== null || times.length}
     <div class="facts">
       {#if s.startMinutes !== null}
-        <p class="card fact"><span class="label">Beginn</span><strong class="num">{formatTime(s.startMinutes)}<small>Uhr</small></strong><span class="muted">{where}</span></p>
+        <p class="card fact start"><span class="label">Beginn</span><strong class="num">{formatTime(s.startMinutes)}<small>Uhr</small></strong><span class="muted">{where}</span></p>
       {/if}
-      {#if s.matchMinutes !== null}
-        <p class="card fact"><span class="label">Spielzeit</span><strong class="num">{s.matchMinutes}<small>Min.</small></strong><span class="muted">pro Spiel</span></p>
-      {/if}
+      {#each times as [label, min]}
+        <p class="card fact"><span class="label">{label}</span><strong class="num">2 × {half(min)}<small>Min.</small></strong><span class="muted">mit Seitenwechsel</span></p>
+      {/each}
     </div>
   {/if}
 
@@ -56,7 +59,8 @@
 <p class="legal"><a href={`${import.meta.env.BASE_URL}datenschutz.html`}>Datenschutz</a></p>
 
 <style>
-  .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; }
+  .facts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .start { grid-column: 1 / -1; }
   .fact { display: flex; flex-direction: column; gap: 2px; margin: 0; font-size: 0.8rem; }
   .fact strong { font-size: 1.9rem; font-weight: 800; line-height: 1.15; letter-spacing: -0.02em; }
   .fact small { margin-left: 0.3em; font-size: 0.9rem; font-weight: 600; letter-spacing: 0; }

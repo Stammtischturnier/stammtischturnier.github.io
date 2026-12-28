@@ -47,7 +47,7 @@ function parseSettings(rows: Row[], w: string[]): Settings {
   if (startMinutes === null) w.push('Einstellung „Startzeit“ fehlt oder ist ungültig (Format HH:MM).');
   const matchMinutes = int(get('Spieldauer (Min.)'));
   if (matchMinutes === null) w.push('Einstellung „Spieldauer (Min.)“ fehlt oder ist ungültig.');
-  return { name: name || 'Stammtischturnier', date, startMinutes, matchMinutes, place: get('Ort') };
+  return { name: name || 'Stammtischturnier', date, startMinutes, matchMinutes, finalMinutes: int(get('Spieldauer Finalrunde (Min.)')) ?? matchMinutes, place: get('Ort') };
 }
 
 function parseTeams(rows: Row[], w: string[]): Team[] {

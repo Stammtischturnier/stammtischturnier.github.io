@@ -201,6 +201,7 @@ export function buildWorkbook(): ExcelJS.Workbook {
     ['Spieldauer (Min.)', '14'],
     ['Pause (Min.)', '3'],
     ['Abstand Finalrunde (Min.)', '20'],
+    ['Spieldauer Finalrunde (Min.)', '16'],
   ]);
   // gviz wählt pro Spalte einen Datentyp und leert Zellen anderer Typen – daher alles als Text
   settings.getColumn(2).eachCell((c) => (c.numFmt = '@'));

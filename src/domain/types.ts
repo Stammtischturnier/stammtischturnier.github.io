@@ -6,6 +6,8 @@ export interface Settings {
   /** Minuten seit Mitternacht; null, wenn fehlend oder ungültig */
   startMinutes: number | null;
   matchMinutes: number | null;
+  /** Spieldauer der K.-o.-Spiele; ohne eigene Einstellung wie matchMinutes */
+  finalMinutes: number | null;
   /** Veranstaltungsort; leer, wenn nicht gesetzt */
   place: string;
 }
