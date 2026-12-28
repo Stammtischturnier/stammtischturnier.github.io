@@ -135,7 +135,6 @@
   {:else}
     <p class="muted loading">Lade Turnierdaten …</p>
   {/if}
-  {#if tab !== 'tv'}<p class="legal"><a href={`${import.meta.env.BASE_URL}datenschutz.html`}>Datenschutz</a></p>{/if}
 </main>
 
 {#if tab !== 'tv'}
@@ -198,8 +197,6 @@
   }
   main.tv { max-width: none; padding-bottom: 16px; }
   .loading { text-align: center; margin-top: 48px; }
-  .legal { margin: 32px 0 0; text-align: center; font-size: 0.8rem; }
-  .legal a { color: var(--text-muted); }
   .error { margin-top: 24px; text-align: center; }
   .tabs {
     position: fixed;

@@ -29,6 +29,7 @@
       <li>K.-o.-Spiele ohne Sieger werden per Neunmeterschießen entschieden.</li>
     </ul>
   </li>
+  <li class="legal"><a href={`${import.meta.env.BASE_URL}datenschutz.html`}>Datenschutz</a></li>
 </ul>
 
 <style>
@@ -37,4 +38,6 @@
   .rules > li:last-child { border-bottom: 0; }
   .rules :is(ol, ul) { margin: 6px 0 0; padding-left: 1.4em; }
   .rules li li { padding: 2px 0; }
+  .legal { font-size: 0.8rem; }
+  .legal a { color: var(--text-muted); }
 </style>
