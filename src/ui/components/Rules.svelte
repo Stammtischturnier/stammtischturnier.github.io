@@ -7,8 +7,8 @@
 
   const TIEBREAK: [title: string, detail?: string][] = [
     ['Tordifferenz'],
-    ['Direkter Vergleich', 'erst Punkte, dann Tordifferenz'],
-    ['Mehr Tore'],
+    ['Direkter Vergleich', 'wer das Spiel gegeneinander gewonnen hat'],
+    ['Mehr Tore', 'in allen Gruppenspielen'],
   ];
   const FINALS: [round: string, pairings: [string, string][]][] = [
     ['Halbfinale', [['1. Gr. A', '2. Gr. B'], ['1. Gr. B', '2. Gr. A']]],
