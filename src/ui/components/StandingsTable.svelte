@@ -57,6 +57,15 @@
   tr.mine { background: color-mix(in srgb, var(--accent) 14%, transparent); }
   .pts { font-weight: 800; }
   tr.semi td:first-child { box-shadow: inset 4px 0 0 var(--accent); }
+  /* Alle Spalten bis „Pkt.“ ohne seitliches Scrollen */
+  @media (max-width: 430px) {
+    table { font-size: 0.8rem; }
+    th { font-size: 0.65rem; letter-spacing: 0; }
+    th, td { padding-inline: 2px; }
+    th:first-child, td:first-child { padding-left: 10px; }
+    th:last-child, td:last-child { padding-right: 10px; }
+    .team { min-width: 6.5em; }
+  }
   .tag { display: block; font-size: 0.75rem; font-weight: 500; color: var(--accent-text); }
   .legend { display: flex; align-items: center; gap: 8px; margin: 8px 16px 0; font-size: 0.75rem; }
   .swatch { width: 4px; height: 14px; background: var(--accent); border-radius: 2px; }

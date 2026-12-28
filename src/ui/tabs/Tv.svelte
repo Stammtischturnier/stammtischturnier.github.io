@@ -10,6 +10,7 @@
   let { snapshot, loadedAt, failed }: { snapshot: Snapshot; loadedAt: number | null; failed: boolean } = $props();
   const live = $derived(!snapshot.started || snapshot.liveIndex === null ? null : snapshot.matches[snapshot.liveIndex]);
   const next = $derived(snapshot.nextIndices.map((i) => snapshot.matches[i]));
+  const over = $derived(snapshot.liveIndex === null && snapshot.matches.length > 0);
   const finalRound = $derived(snapshot.tables.length > 0 && snapshot.tables.every((t) => t.complete));
   const koCards = $derived(
     ['Halbfinale 1', 'Halbfinale 2', 'Spiel um Platz 3', 'Finale']
@@ -41,6 +42,12 @@
   });
 </script>
 
+{#snippet knockout()}
+  <div class="stack">
+    {#each koCards as x (x.nr)}<MatchCard match={x} live={snapshot.started && x.index === snapshot.liveIndex} delay={snapshot.delay} />{/each}
+  </div>
+{/snippet}
+
 <div class="tv">
   <div class="bar">
     <strong>{snapshot.settings.name}</strong>
@@ -60,6 +67,12 @@
         <h2 class="section-title">Jetzt</h2>
         {#if snapshot.delay >= DELAY_SHOW_MIN}<p class="delay num">ca. {snapshot.delay} Min. Verzug</p>{/if}
         <MatchCard match={live} live />
+      {:else if over}
+        <section class="card champion">
+          <p class="muted">Turniersieger</p>
+          <p class="name">{snapshot.champion ?? 'steht noch nicht fest'}</p>
+        </section>
+        {@render knockout()}
       {/if}
       {#if next.length}
         <h2 class="section-title">{snapshot.started ? 'Als Nächstes' : 'Erste Spiele'}</h2>
@@ -70,17 +83,16 @@
     </div>
     <div class="right">
       {#if finalRound}
-        {#if snapshot.liveIndex === null && snapshot.matches.length > 0}
+        {#if over}
           <h2 class="section-title">Endstand</h2>
           <ol class="card ranking">
             {#each snapshot.ranking as team, i}
               <li><span class="place num">{i + 1}.</span><span>{team ?? '–'}</span></li>
             {/each}
           </ol>
+        {:else}
+          {@render knockout()}
         {/if}
-        <div class="stack">
-          {#each koCards as x (x.nr)}<MatchCard match={x} live={snapshot.started && x.index === snapshot.liveIndex} delay={snapshot.delay} />{/each}
-        </div>
       {:else}
         <div class="stack">
           {#each snapshot.tables as t (t.group)}<StandingsTable table={t} />{/each}
@@ -96,6 +108,8 @@
   .dot.off { background: var(--text-muted); }
   .delay { margin: -4px 0 8px; color: var(--accent-text); }
   .start { margin-top: 16px; text-align: center; }
+  .champion { margin: 16px 0; padding: 20px 16px; text-align: center; }
+  .champion p { margin: 4px 0; }
   .big { margin: 4px 0; font-size: 1.6em; font-weight: 900; }
   .ranking { list-style: none; margin: 0 0 16px; padding: 4px 16px; }
   .ranking li { display: flex; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--border); font-weight: 600; }
