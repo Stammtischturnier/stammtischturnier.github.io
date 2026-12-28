@@ -97,7 +97,7 @@
 
 {#if tab !== 'tv'}
 <header class="top">
-  <img src={`${import.meta.env.BASE_URL}logo.svg`} alt="Stammtischturnier" width="44" height="44" />
+  <img src={`${import.meta.env.BASE_URL}logo.png`} alt="Wappen SV Saaldorf" width="44" height="44" />
   <div class="title">
     <h1>{snapshot?.settings.name ?? 'Stammtischturnier'}</h1>
     <p class="muted">
