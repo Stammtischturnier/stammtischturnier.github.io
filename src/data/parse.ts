@@ -22,6 +22,9 @@ function parseTime(s: string): number | null {
   return h < 24 && min < 60 ? h * 60 + min : null;
 }
 
+/** Fehlt ein ganzes Blatt oder seine Spalten, ist die Antwort keine Turniertabelle (z. B. Fehlermeldung von Google mit HTTP 200) */
+export const isBroken = (warnings: string[]): boolean => warnings.some((w) => w.startsWith('Blatt „'));
+
 function table(csv: string, sheet: SheetName, required: string[], w: string[]): Row[] {
   const { data } = Papa.parse<string[]>(csv.trim(), { skipEmptyLines: 'greedy' });
   if (data.length === 0) {
@@ -42,7 +45,7 @@ function parseSettings(rows: Row[], w: string[]): Settings {
   const name = get('Turniername');
   if (!name) w.push('Einstellung „Turniername“ fehlt.');
   const date = get('Datum');
-  if (!date) w.push('Einstellung „Datum“ fehlt.');
+  if (!/^\d{1,2}\.\d{1,2}\.\d{4}$/.test(date)) w.push('Einstellung „Datum“ fehlt oder ist ungültig (Format TT.MM.JJJJ).');
   const startMinutes = parseTime(get('Startzeit'));
   if (startMinutes === null) w.push('Einstellung „Startzeit“ fehlt oder ist ungültig (Format HH:MM).');
   const matchMinutes = int(get('Spieldauer Gruppenphase (Min.)'));

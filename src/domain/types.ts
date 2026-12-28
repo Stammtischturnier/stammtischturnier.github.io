@@ -101,8 +101,6 @@ export interface RestEntry {
 }
 
 export interface TeamStats {
-  /** beendete Spiele */
-  games: number;
   /** alle Teams mit mindestens einem Spiel, meiste Tore zuerst */
   teams: { team: string; goals: number; games: number }[];
   mostGoals: { teams: string[]; goals: number };

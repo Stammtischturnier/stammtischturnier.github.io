@@ -16,7 +16,7 @@
   <div class="box" class:live={liveIndex !== null && m.index === liveIndex}>
     <div class="round">
       Spiel {m.nr} · {m.round}
-      {#if !m.finished && m.startMinutes !== null}<span class="num">{delay ? '~' + formatTime(m.startMinutes + delay) : `geplant ${formatTime(m.startMinutes)}`}</span>{/if}
+      {#if !m.finished && m.startMinutes !== null}<span class="num">{delay && m.index !== liveIndex ? '~' + formatTime(m.startMinutes + delay) : `geplant ${formatTime(m.startMinutes)}`}</span>{/if}
     </div>
     {#each [{ side: m.homeSide, goals: m.homeGoals }, { side: m.awaySide, goals: m.awayGoals }] as { side, goals }}
       <div class="row" class:pending={!side.team} class:mine={side.team === myTeam.name} class:winner={m.winner !== null && m.winner === side.team}>

@@ -28,6 +28,7 @@
     <p class="muted">Turnierbeginn</p>
     <p class="name">{snapshot.settings.date}</p>
     <p class="when">{formatTime(snapshot.settings.startMinutes)} Uhr</p>
+    {#if snapshot.delay}<p class="when num">{delayLabel(snapshot.delay)}</p>{/if}
     <Countdown settings={snapshot.settings} />
   </section>
 {:else if live}

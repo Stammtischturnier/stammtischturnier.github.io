@@ -33,6 +33,12 @@ describe('buildSnapshot', () => {
     expect(buildSnapshot(data([match(1, 'X', 'Y', [1, 0]), match(2, 'X', 'Y')]), [], before).started).toBe(true);
   });
 
+  it('weist auf ein übersprungenes Ergebnis hin', () => {
+    const hint = 'Spiel 1: Ergebnis fehlt, spätere Spiele sind schon eingetragen.';
+    expect(buildSnapshot(data([match(1, 'X', 'Y'), match(2, 'X', 'Y', [1, 0])])).warnings).toContain(hint);
+    expect(buildSnapshot(data([match(1, 'X', 'Y', [1, 0]), match(2, 'X', 'Y')])).warnings).toEqual([]);
+  });
+
   it('übernimmt nur den eingetragenen Verzug, nicht ein fehlendes Ergebnis', () => {
     const late = new Date(2026, 10, 14, 16, 0).getTime();
     const d = data([match(1, 'X', 'Y')]);

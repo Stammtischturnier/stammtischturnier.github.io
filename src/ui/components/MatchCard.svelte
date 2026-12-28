@@ -16,7 +16,7 @@
     {#if live}<LiveBadge />{/if}
     <span><span class="nr">Spiel {match.nr}</span> · {match.round}</span>
     {#if time}<span class="time num">{live ? `Spielstart geplant: ${time}` : shifted ? time : `geplant ${time}`}</span>{/if}
-    {#if shifted}<span class="planned num">geplant {formatTime(match.startMinutes)}</span>{/if}
+    {#if shifted}<span class="planned num">geplant {formatTime(match.startMinutes)} Uhr</span>{/if}
   </div>
   <div class="teams">
     <span class="team home" class:pending={!match.homeSide.team} class:mine={match.homeSide.team === myTeam.name} class:winner={match.winner !== null && match.winner === match.homeSide.team}>{match.homeSide.label}</span>

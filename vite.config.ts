@@ -1,7 +1,7 @@
-import { defineConfig } from 'vitest/config';
+import { configDefaults, defineConfig } from 'vitest/config';
 import { svelte } from '@sveltejs/vite-plugin-svelte';
 
 export default defineConfig({
   plugins: [svelte()],
-  test: { environment: 'node' },
+  test: { environment: 'node', exclude: [...configDefaults.exclude, '_tmp/**'] },
 });

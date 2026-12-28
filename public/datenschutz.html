@@ -8,7 +8,10 @@
     <script>
       // Vor dem ersten Zeichnen, damit der helle Modus nicht dunkel aufblitzt
       try {
-        if (localStorage.getItem('stammtisch-theme') === 'light') document.documentElement.dataset.theme = 'light';
+        if (localStorage.getItem('stammtisch-theme') === 'light') {
+          document.documentElement.dataset.theme = 'light';
+          document.querySelector('meta[name="theme-color"]').content = '#f4f4f6';
+        }
       } catch {}
     </script>
     <title>Datenschutz – Stammtischturnier</title>

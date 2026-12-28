@@ -14,6 +14,8 @@ export function buildSnapshot(data: TournamentData, parseWarnings: string[] = []
   const liveIndex = findLive(matches);
   const { ranking } = data;
   const lastIndex = findLast(matches);
+  if (liveIndex !== null && lastIndex !== null && lastIndex > liveIndex)
+    warnings.push(`Spiel ${matches[liveIndex].nr}: Ergebnis fehlt, spätere Spiele sind schon eingetragen.`);
   const startsAt = startTimestamp(data.settings);
   // Vor dem ersten Ergebnis und vor der Startzeit läuft noch nichts
   const started = lastIndex !== null || startsAt === null || now >= startsAt;

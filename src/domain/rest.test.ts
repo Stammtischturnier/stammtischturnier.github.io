@@ -26,6 +26,12 @@ describe('restOverview', () => {
     expect(rest.map((r) => r.team)).toEqual(['c', 'd', 'a', 'e', 'b', 'f']);
   });
 
+  it('zählt bei einem übersprungenen Ergebnis nur offene Spiele als Pause', () => {
+    const r = restOverview(teams, [scheduled(0, 'a', 'b'), scheduled(1, 'c', 'd', true), scheduled(2, 'c', 'e'), scheduled(3, 'd', 'f')], 0, Array(6).fill(null));
+    expect(r.find((x) => x.team === 'c')).toMatchObject({ status: 'next', gap: 0 });
+    expect(r.find((x) => x.team === 'd')).toMatchObject({ status: 'resting', gap: 1 });
+  });
+
   it('meldet „wartet auf Finalrunde“, solange Platzhalter offen sind', () => {
     const r = restOverview(teams, [scheduled(0, 'a', 'b', true), scheduled(1, null, null)], 1, Array(6).fill(null));
     expect(r.find((x) => x.team === 'a')!.status).toBe('waiting');

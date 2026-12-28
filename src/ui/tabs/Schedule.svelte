@@ -15,7 +15,7 @@
 
 <label class="filter">
   <span class="muted">Team</span>
-  <select bind:value={myTeam.name}>
+  <select value={active} onchange={(e) => (myTeam.name = e.currentTarget.value)}>
     <option value="">Alle Teams</option>
     {#each teamNames as t (t)}<option value={t}>{t}</option>{/each}
   </select>
@@ -32,6 +32,7 @@
   .filter { display: flex; align-items: center; gap: 12px; margin: 16px 0 12px; }
   select {
     flex: 1;
+    min-width: 0;
     min-height: 44px;
     padding: 0 12px;
     border-radius: 10px;

@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { parseTournament, SHEET_NAMES, type RawSheets } from './parse';
+import { isBroken, parseTournament, SHEET_NAMES, type RawSheets } from './parse';
 
 const csv = (rows: (string | number)[][]) =>
   rows.map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(',')).join('\n');
@@ -38,6 +38,14 @@ const base = (): RawSheets => ({
 });
 
 describe('parseTournament', () => {
+  it('erkennt Fehlerantworten statt Tabellen', () => {
+    const broken = (csv: string) => isBroken(parseTournament({ ...base(), Spielplan: csv }).warnings);
+    expect(broken('{"version":"0.6","status":"error"}')).toBe(true);
+    expect(broken('"Feld","Wert"\n"Datum","14.11.2026"')).toBe(true);
+    expect(broken('')).toBe(true);
+    expect(isBroken(parseTournament(base()).warnings)).toBe(false);
+  });
+
   it('liest den Verzug mit Vorzeichen und meldet ungültige Werte', () => {
     const read = (v: string) => {
       const raw = base();

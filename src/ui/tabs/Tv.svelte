@@ -2,7 +2,7 @@
   import { onMount } from 'svelte';
   import { delayLabel, formatTime } from '../../domain/schedule';
   import type { Snapshot } from '../../domain/types';
-  import { clock } from '../format';
+  import { clock, stamp } from '../format';
   import Countdown from '../components/Countdown.svelte';
   import MatchCard from '../components/MatchCard.svelte';
   import StandingsTable from '../components/StandingsTable.svelte';
@@ -15,7 +15,8 @@
   const koCards = $derived(
     ['Halbfinale 1', 'Halbfinale 2', 'Spiel um Platz 3', 'Finale']
       .map((r) => snapshot.matches.find((x) => x.group === null && x.round === r))
-      .filter((x) => x !== undefined),
+      // Das laufende Spiel steht schon links
+      .filter((x) => x !== undefined && x !== live) as Snapshot['matches'],
   );
   let now = $state(Date.now());
 
@@ -44,7 +45,7 @@
 
 {#snippet knockout()}
   <div class="stack">
-    {#each koCards as x (x.nr)}<MatchCard match={x} live={snapshot.started && x.index === snapshot.liveIndex} delay={snapshot.delay} />{/each}
+    {#each koCards as x (x.nr)}<MatchCard match={x} delay={snapshot.delay} />{/each}
   </div>
 {/snippet}
 
@@ -52,7 +53,7 @@
   <div class="bar">
     <strong>{snapshot.settings.name}</strong>
     <span class="num">{clock(now)}</span>
-    <span class="muted"><span class="dot" class:off={failed}></span>{loadedAt !== null ? `Stand ${clock(loadedAt)}` : ''}</span>
+    <span class="muted"><span class="dot" class:off={failed}></span>{loadedAt !== null ? `${failed ? 'Offline – ' : ''}Stand ${stamp(loadedAt, now)}` : ''}</span>
   </div>
   <div class="cols">
     <div class="left">
@@ -61,6 +62,7 @@
           <p class="muted">Turnierbeginn</p>
           <p class="big">{snapshot.settings.date}</p>
           <p class="big">{formatTime(snapshot.settings.startMinutes)} Uhr</p>
+          {#if snapshot.delay}<p class="num">{delayLabel(snapshot.delay)}</p>{/if}
           <Countdown settings={snapshot.settings} />
         </section>
       {:else if live}

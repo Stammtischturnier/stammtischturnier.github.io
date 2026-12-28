@@ -10,8 +10,10 @@ export function restOverview(
   const entries = teams.map(({ name }): RestEntry => {
     const k = live === null ? -1 : matches.findIndex((x) => !x.finished && (x.homeSide.team === name || x.awaySide.team === name));
     if (live !== null && k !== -1) {
-      const status = k === live ? 'playing' : k === live + 1 ? 'next' : 'resting';
-      return { team: name, status, gap: Math.max(0, k - live - 1), matchIndex: k, nextNr: matches[k].nr, place: null };
+      // Nur offene Spiele zählen: nach einem vergessenen Ergebnis können spätere schon beendet sein
+      const gap = matches.slice(live + 1, k).filter((x) => !x.finished).length;
+      const status = k === live ? 'playing' : gap === 0 ? 'next' : 'resting';
+      return { team: name, status, gap, matchIndex: k, nextNr: matches[k].nr, place: null };
     }
     const placeIdx = ranking.indexOf(name);
     const place = placeIdx === -1 ? null : placeIdx + 1;

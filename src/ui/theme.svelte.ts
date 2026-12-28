@@ -7,6 +7,7 @@ class Theme {
     this.light = !this.light;
     if (this.light) root.dataset.theme = 'light';
     else delete root.dataset.theme;
+    document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')!.content = this.light ? '#f4f4f6' : '#101012';
     try {
       localStorage.setItem('stammtisch-theme', this.light ? 'light' : 'dark');
     } catch {

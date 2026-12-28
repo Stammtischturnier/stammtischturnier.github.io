@@ -2,13 +2,14 @@
   import { onMount } from 'svelte';
   import { loadCache, saveCache } from '../data/cache';
   import { REFRESH_MS, SHEET_ID } from '../data/config';
-  import { parseTournament, type RawSheets } from '../data/parse';
+  import { isBroken, parseTournament, type RawSheets } from '../data/parse';
   import { fetchSheets } from '../data/sheets';
+  import { startTimestamp } from '../domain/schedule';
   import { buildSnapshot } from '../domain/snapshot';
   import type { Snapshot } from '../domain/types';
   import Confetti from './components/Confetti.svelte';
   import WarningBox from './components/WarningBox.svelte';
-  import { clock } from './format';
+  import { clock, stamp } from './format';
   import { theme } from './theme.svelte';
   import Final from './tabs/Final.svelte';
   import Now from './tabs/Now.svelte';
@@ -38,8 +39,13 @@
   let failed = $state(false);
   let loading = $state(false);
 
+  let lastRaw: RawSheets;
+
   function apply(raw: RawSheets, at: number) {
     const { data, warnings } = parseTournament(raw);
+    // Letzten guten Stand behalten statt eine Fehlerantwort anzuzeigen und zu speichern
+    if (isBroken(warnings)) throw new Error(warnings.join(' '));
+    lastRaw = raw;
     snapshot = buildSnapshot(data, warnings);
     loadedAt = at;
   }
@@ -83,15 +89,28 @@
       if (document.visibilityState === 'visible') refresh();
     };
     const poll = setInterval(onVisible, REFRESH_MS);
-    document.addEventListener('visibilitychange', onVisible);
+    // Kurz weggewechselt: nicht jedes Mal neu laden
+    const onReturn = () => {
+      if (loadedAt === null || Date.now() - loadedAt > 30_000) onVisible();
+    };
+    document.addEventListener('visibilitychange', onReturn);
     // Hash von Hand geändert oder Link auf derselben Seite geöffnet (replaceState löst das nicht aus)
     const onHash = () => (tab = fromHash());
     window.addEventListener('hashchange', onHash);
     return () => {
       clearInterval(poll);
-      document.removeEventListener('visibilitychange', onVisible);
+      document.removeEventListener('visibilitychange', onReturn);
       window.removeEventListener('hashchange', onHash);
     };
+  });
+
+  // Zur Startzeit auf „Jetzt“ umschalten, ohne auf den nächsten Abruf zu warten
+  $effect(() => {
+    const at = snapshot && !snapshot.started ? startTimestamp(snapshot.settings) : null;
+    if (at === null) return;
+    // setTimeout kann höchstens 2^31 ms
+    const t = setTimeout(() => apply(lastRaw, loadedAt!), Math.min(Math.max(at - Date.now(), 0) + 50, 2 ** 31 - 1));
+    return () => clearTimeout(t);
   });
 
   $effect(() => {
@@ -106,7 +125,7 @@
     <h1>{snapshot?.settings.name ?? 'Stammtischturnier'}</h1>
     <p class="muted">
       <span>{snapshot?.settings.date ?? ''}</span>
-      {#if loadedAt !== null}<span><span class="dot" class:off={failed}></span>Stand {clock(loadedAt)}</span>{/if}
+      {#if loadedAt !== null}<span><span class="dot" class:off={failed}></span>Stand {stamp(loadedAt)}</span>{/if}
     </p>
   </div>
   <button class="reload" onclick={() => theme.toggle()} aria-label={theme.light ? 'Dunkles Design einschalten' : 'Helles Design einschalten'}>

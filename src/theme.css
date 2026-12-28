@@ -104,3 +104,12 @@ span.live.live.live .dot { background: var(--on-accent); box-shadow: none; }
 
 th { font-family: var(--mono); font-weight: 500; text-transform: uppercase; letter-spacing: 0.06em; }
 .pts.pts.pts { color: var(--accent); }
+
+/* Große Systemschrift: Reiter und Titel nicht abschneiden */
+.tabs.tabs.tabs button, .top.top.top h1 { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+
+/* Ältere Handys ohne color-mix (iOS vor 16.2) */
+@supports not (color: color-mix(in srgb, red, blue)) {
+  .top.top.top, .tabs.tabs.tabs { background: var(--bg); }
+  .card.card.card { background: var(--surface); }
+}

@@ -4,6 +4,8 @@
 
   let { snapshot }: { snapshot: Snapshot } = $props();
   const s = $derived(snapshot.stats);
+  // wie im Spielplan gezählt, auch wenn Teams der Finalrunde noch offen sind
+  const done = $derived(snapshot.matches.filter((m) => m.finished).length);
   const de = (x: number) => x.toLocaleString('de-DE', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
   const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
   // Am Anfang liegen oft viele Teams gleichauf
@@ -19,8 +21,8 @@
       <p class="muted">Ø {de(s.avgGoals)} pro Spiel</p>
     </div>
     <div class="progress">
-      <div class="track"><i style:width={`${(s.games / snapshot.matches.length) * 100}%`}></i></div>
-      <p class="muted num">{s.games} von {snapshot.matches.length} Spielen beendet</p>
+      <div class="track"><i style:width={`${(done / snapshot.matches.length) * 100}%`}></i></div>
+      <p class="muted num">{done} von {snapshot.matches.length} Spielen beendet</p>
     </div>
   </div>
 
@@ -28,7 +30,7 @@
     <div class="card tile">
       <h3>Bester Angriff</h3>
       <p class="value num">{s.mostGoals.goals}</p>
-      <p class="muted unit">{s.mostGoals.goals === 1 ? 'Tor' : 'Tore'}</p>
+      <p class="muted unit">{s.mostGoals.goals === 1 ? 'Tor' : 'Tore'}{s.mostGoals.teams.length === 1 ? ` in ${count(s.teams[0].games, 'Spiel', 'Spielen')}` : ''}</p>
       <p class="who">{names(s.mostGoals.teams)}</p>
     </div>
     <div class="card tile">
