@@ -6,6 +6,12 @@
     <meta name="theme-color" content="#101012" />
     <link rel="icon" type="image/svg+xml" href="/logo.svg" />
     <link rel="manifest" href="/manifest.webmanifest" />
+    <script>
+      // Vor dem ersten Zeichnen, damit der helle Modus nicht dunkel aufblitzt
+      try {
+        if (localStorage.getItem('stammtisch-theme') === 'light') document.documentElement.dataset.theme = 'light';
+      } catch {}
+    </script>
     <title>Stammtischturnier</title>
     <meta name="description" content="Spielplan, Ergebnisse und Tabellen des Stammtischturniers – live." />
     <meta property="og:title" content="Stammtischturnier" />

@@ -8,6 +8,7 @@
   import type { Snapshot } from '../domain/types';
   import WarningBox from './components/WarningBox.svelte';
   import { clock } from './format';
+  import { theme } from './theme.svelte';
   import Final from './tabs/Final.svelte';
   import Now from './tabs/Now.svelte';
   import Schedule from './tabs/Schedule.svelte';
@@ -101,9 +102,16 @@
   <div class="title">
     <h1>{snapshot?.settings.name ?? 'Stammtischturnier'}</h1>
     <p class="muted">
-      {snapshot?.settings.date ?? ''}{#if loadedAt !== null}{snapshot?.settings.date ? ' · ' : ''}<span class="dot" class:off={failed}></span>Stand {clock(loadedAt)}{/if}
+      <span>{snapshot?.settings.date ?? ''}</span>
+      {#if loadedAt !== null}<span><span class="dot" class:off={failed}></span>Stand {clock(loadedAt)}</span>{/if}
     </p>
   </div>
+  <button class="reload" onclick={() => theme.toggle()} aria-label={theme.light ? 'Dunkles Design einschalten' : 'Helles Design einschalten'}>
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      {#if theme.light}<path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/>
+      {:else}<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>{/if}
+    </svg>
+  </button>
   <button class="reload" class:spin={loading} onclick={refresh} disabled={loading} aria-label="Aktualisieren">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v5h-5"/></svg>
   </button>
@@ -182,7 +190,12 @@
   .reload.spin svg { animation: spin 0.8s linear infinite; }
   @keyframes spin { to { transform: rotate(360deg); } }
   h1 { margin: 0; font-size: 1.05rem; font-weight: 800; overflow-wrap: break-word; hyphens: auto; }
-  .title p { margin: 2px 0 0; font-size: 0.8rem; }
+  .title p { display: flex; flex-wrap: wrap; column-gap: 12px; margin: 2px 0 0; font-size: 0.8rem; white-space: nowrap; }
+  /* Sehr schmale Handys: „Stammtischturnier“ passt ohne Trennung neben beide Knöpfe */
+  @media (max-width: 359px) {
+    .top { gap: 8px; }
+    h1 { font-size: 0.8rem; }
+  }
   .banner {
     margin: 12px 16px 0;
     padding: 10px 14px;

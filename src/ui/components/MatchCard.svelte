@@ -32,7 +32,7 @@
   .match.done .team { color: var(--text-muted); }
   .match.done .winner { color: var(--text); }
   .meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; font-size: 0.78rem; color: var(--text-muted); }
-  .nr { color: #fff; }
+  .nr { color: var(--strong); }
   .time { margin-left: auto; color: var(--accent-text); }
   .planned { margin-left: auto; font-size: 0.7rem; }
   .teams { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; margin-top: 10px; }
