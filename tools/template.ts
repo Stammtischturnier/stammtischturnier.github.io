@@ -26,6 +26,11 @@ const P = {
 };
 const DONE = `(${P.goalsA}<>"")*(${P.goalsB}<>"")`;
 const INPUT: ExcelJS.Fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFFF2CC' } };
+const solid = (argb: string): ExcelJS.Fill => ({ type: 'pattern', pattern: 'solid', fgColor: { argb } });
+/** Zeilenfarben im Spielplan, dazwischen bleiben die Eingabefelder gelb */
+const ROW_FILL: Record<string, ExcelJS.Fill> = {
+  'Gruppe A': solid('FFDDEBF7'), 'Gruppe B': solid('FFE2EFDA'), Halbfinale: solid('FFE4DFEC'), Platzierungsspiel: solid('FFEDEDED'), Finale: solid('FFFCE4D6'),
+};
 const CALC: ExcelJS.Fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFEDEDED' } };
 
 export function sheet(wb: ExcelJS.Workbook, name: string, columns: [string, number][]): ExcelJS.Worksheet {
@@ -63,6 +68,7 @@ function planSheet(wb: ExcelJS.Workbook) {
       fx(`IF(${open},"",IF(I${r}>J${r},E${r},IF(J${r}>I${r},G${r},"")))`),
       fx(`IF(${open},"",IF(I${r}>J${r},G${r},IF(J${r}>I${r},E${r},"")))`),
     ]);
+    for (let c = 1; c <= 14; c++) row.getCell(c).fill = ROW_FILL[x.phase === 'Gruppenphase' ? x.round : x.phase];
     row.getCell(9).fill = INPUT;
     row.getCell(10).fill = INPUT;
     if (x.phase !== 'Gruppenphase') row.getCell(14).fill = INPUT;
@@ -188,24 +194,48 @@ function rankingSheet(wb: ExcelJS.Workbook) {
     }
 }
 
+/** Kurzanleitung im Blatt Einstellungen; Spalte A darf keinen Einstellungsnamen wiederholen */
+const GUIDE: [topic: string, text: string][] = [
+  ['Ergebnis eintragen', 'Blatt „Spielplan“, gelbe Felder „Tore A“ und „Tore B“, eine Zahl pro Feld. Am besten direkt nach dem Abpfiff, denn erst dann springt die Webseite zum nächsten Spiel (spätestens nach etwa 2 Minuten).'],
+  ['Vertippt?', 'Einfach die richtige Zahl drüberschreiben. Tabellen, Paarungen und Webseite rechnen sich neu.'],
+  ['Neunmeterschießen', 'Nur in der Finalrunde: das Endergebnis samt Neunmetern eintragen (z. B. 2:2 und 3:1 im Neunmeterschießen = 5:3) und bei „n.N.“ ein x setzen. Ein Unentschieden darf in der Finalrunde nicht stehen bleiben.'],
+  ['Punktgleichheit', 'Rechnet die Tabelle selbst: erst Tordifferenz, dann direkter Vergleich, dann mehr Tore.'],
+  ['Los', 'Nur nötig, wenn nach allen Gruppenspielen im Blatt „Gruppe A“ oder „Gruppe B“ der Hinweis „Los ausstehend“ steht. Dann sind Teams in allem gleich. Von Hand losen und im Blatt „Teams“ in der Spalte „Los“ eintragen: 1 für den Gewinner, 2 für den Verlierer (bei drei Teams 1, 2, 3). Die kleinere Zahl steht weiter oben, danach füllen sich die Finalspiele aus. Bei allen anderen Teams bleibt das Feld leer.'],
+  ['Farben im Spielplan', 'Gelb = hier eintragen. Blau = Gruppe A, Grün = Gruppe B, Lila = Halbfinale, Grau = Platzierungsspiele, Orange = Finale.'],
+  ['Nicht ändern', 'Alles andere sind Formeln. Kommt beim Tippen eine Warnung, bitte abbrechen.'],
+];
+
 export function buildWorkbook(): ExcelJS.Workbook {
   const wb = new ExcelJS.Workbook();
   // Zellen haben keine gespeicherten Ergebnisse – Excel muss beim Öffnen selbst rechnen
   wb.calcProperties.fullCalcOnLoad = true;
 
-  const settings = sheet(wb, 'Einstellungen', [['Feld', 30], ['Wert', 30]]);
+  const settings = sheet(wb, 'Einstellungen', [['Feld', 30], ['Wert', 34], ['Erklärung', 68]]);
   settings.addRows([
-    ['Turniername', '45. Saaldorfer Stammtischturnier'],
-    ['Datum', '02.01.2027'],
-    ['Startzeit', '10:00'],
-    ['Spieldauer (Min.)', '14'],
-    ['Pause (Min.)', '3'],
-    ['Abstand Finalrunde (Min.)', '20'],
-    ['Spieldauer Finalrunde (Min.)', '16'],
-    ['Verzug (Min.)', null],
+    ['Turniername', '45. Saaldorfer Stammtischturnier', 'Steht als Titel auf der Webseite.'],
+    ['Datum', '02.01.2027', 'Format TT.MM.JJJJ. Danach richtet sich der Countdown.'],
+    ['Startzeit', '10:00', 'Anpfiff von Spiel 1. Alle Zeiten im Spielplan rechnen sich daraus.'],
+    ['Spieldauer (Min.)', '14', 'Gruppenspiele: beide Hälften zusammen, 14 = 2 × 7 Minuten.'],
+    ['Pause (Min.)', '3', 'Pause zwischen zwei Gruppenspielen.'],
+    ['Abstand Finalrunde (Min.)', '20', 'Von Anpfiff zu Anpfiff ab dem ersten Halbfinale, also Spielzeit und Pause zusammen.'],
+    ['Spieldauer Finalrunde (Min.)', '16', 'Halbfinale, Platzierungsspiele und Finale: beide Hälften zusammen, 16 = 2 × 8 Minuten.'],
+    ['Verzug (Min.)', null, 'Normalerweise leer. 15 = etwa 15 Minuten später, -10 = etwa 10 Minuten früher. Nur die Zahl eintragen. Gilt für alle offenen Spiele, danach wieder löschen.'],
   ]);
   // gviz wählt pro Spalte einen Datentyp und leert Zellen anderer Typen – daher alles als Text
   settings.getColumn(2).eachCell({ includeEmpty: true }, (c) => (c.numFmt = '@'));
+
+  settings.getCell('A14').value = 'So funktioniert die Tabelle';
+  settings.getCell('A14').font = { bold: true, size: 13 };
+  for (const [k, [topic, text]] of GUIDE.entries()) {
+    const r = 15 + k;
+    settings.getCell(`A${r}`).value = topic;
+    settings.getCell(`A${r}`).font = { bold: true };
+    settings.getCell(`B${r}`).value = text;
+    settings.mergeCells(`B${r}:C${r}`);
+    // Excel passt die Höhe verbundener Zellen nicht selbst an
+    settings.getRow(r).height = 15 * Math.ceil(text.length / 95);
+  }
+  settings.eachRow((row) => row.eachCell((c) => (c.alignment = { vertical: 'top', wrapText: c.address !== 'A14' })));
 
   const teams = sheet(wb, 'Teams', [['Code', 6], ['Team', 24], ['Gruppe', 8], ['Los', 6]]);
   for (const g of ['A', 'B'] as const)
