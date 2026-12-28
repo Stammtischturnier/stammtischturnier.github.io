@@ -189,13 +189,10 @@
   .reload svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
   .reload.spin svg { animation: spin 0.8s linear infinite; }
   @keyframes spin { to { transform: rotate(360deg); } }
-  h1 { margin: 0; font-size: 1.05rem; font-weight: 800; overflow-wrap: break-word; hyphens: auto; }
+  /* 4vw: „Stammtischturnier“ passt auf jedem Handy ohne Trennung neben beide Knöpfe */
+  h1 { margin: 0; font-size: min(1.05rem, 4vw); font-weight: 800; overflow-wrap: break-word; }
   .title p { display: flex; flex-wrap: wrap; column-gap: 12px; margin: 2px 0 0; font-size: 0.8rem; white-space: nowrap; }
-  /* Sehr schmale Handys: „Stammtischturnier“ passt ohne Trennung neben beide Knöpfe */
-  @media (max-width: 359px) {
-    .top { gap: 8px; }
-    h1 { font-size: 0.8rem; }
-  }
+  @media (max-width: 359px) { .top { gap: 8px; } }
   .banner {
     margin: 12px 16px 0;
     padding: 10px 14px;
