@@ -24,7 +24,6 @@
         <span class="num">{m.finished ? goals : '–'}</span>
       </div>
     {/each}
-    {#if m.penalties && m.finished}<div class="pen num">n. N.</div>{/if}
   </div>
 {/snippet}
 
@@ -57,5 +56,4 @@
   .row.winner { color: var(--text); font-weight: 800; }
   .row.pending { font-style: italic; }
   .row.mine .name { text-decoration: underline; text-decoration-color: var(--accent-text); text-underline-offset: 3px; }
-  .pen { font-family: var(--mono); font-size: 0.7rem; color: var(--text-muted); text-align: right; }
 </style>

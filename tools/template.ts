@@ -50,7 +50,7 @@ function side(s: PlanSide): [string | ExcelJS.CellFormulaValue, string | null] {
 function planSheet(wb: ExcelJS.Workbook) {
   const plan = sheet(wb, 'Spielplan', [
     ['Nr.', 5], ['Phase', 16], ['Zeit', 7], ['Runde', 18], ['Code A', 8], ['Team A', 26], ['Code B', 8], ['Team B', 26],
-    ['Tore A', 7], ['Tore B', 7], ['Sieger', 26], ['Sieger-Code', 11], ['Verlierer-Code', 13], ['n.N.', 6],
+    ['Tore A', 7], ['Tore B', 7], ['Sieger', 26], ['Sieger-Code', 11], ['Verlierer-Code', 13],
   ]);
   for (const [k, x] of ROWS.entries()) {
     const r = k + 2;
@@ -68,10 +68,9 @@ function planSheet(wb: ExcelJS.Workbook) {
       fx(`IF(${open},"",IF(I${r}>J${r},E${r},IF(J${r}>I${r},G${r},"")))`),
       fx(`IF(${open},"",IF(I${r}>J${r},G${r},IF(J${r}>I${r},E${r},"")))`),
     ]);
-    for (let c = 1; c <= 14; c++) row.getCell(c).fill = ROW_FILL[x.phase === 'Gruppenphase' ? x.round : x.phase];
+    for (let c = 1; c <= 13; c++) row.getCell(c).fill = ROW_FILL[x.phase === 'Gruppenphase' ? x.round : x.phase];
     row.getCell(9).fill = INPUT;
     row.getCell(10).fill = INPUT;
-    if (x.phase !== 'Gruppenphase') row.getCell(14).fill = INPUT;
   }
   plan.getColumn(12).hidden = true;
   plan.getColumn(13).hidden = true;
@@ -198,7 +197,7 @@ function rankingSheet(wb: ExcelJS.Workbook) {
 const GUIDE: [topic: string, text: string][] = [
   ['Ergebnis eintragen', 'Blatt „Spielplan“, gelbe Felder „Tore A“ und „Tore B“, eine Zahl pro Feld. Am besten direkt nach dem Abpfiff, denn erst dann springt die Webseite zum nächsten Spiel (spätestens nach etwa 2 Minuten).'],
   ['Vertippt?', 'Einfach die richtige Zahl drüberschreiben. Tabellen, Paarungen und Webseite rechnen sich neu.'],
-  ['n.N. (Neunmeterschießen)', '„n.N.“ heißt „nach Neunmeterschießen“ und gilt nur in der Finalrunde. Endet ein Spiel dort unentschieden, das Endergebnis samt Neunmetern eintragen (z. B. 2:2 und 3:1 im Neunmeterschießen = 5:3) und bei „n.N.“ ein x setzen. Ein Unentschieden darf in der Finalrunde nicht stehen bleiben.'],
+  ['Neunmeterschießen', 'Nur in der Finalrunde: einfach das Endergebnis samt Neunmetern bei „Tore A“ und „Tore B“ eintragen, z. B. 2:2 und 3:1 im Neunmeterschießen = 5 und 3. Ein Unentschieden darf in der Finalrunde nicht stehen bleiben.'],
   ['Punktgleichheit', 'Rechnet die Tabelle selbst: erst Tordifferenz, dann direkter Vergleich, dann mehr Tore.'],
   ['Los', 'Nur nötig, wenn nach allen Gruppenspielen im Blatt „Gruppe A“ oder „Gruppe B“ der Hinweis „Los ausstehend“ steht. Dann sind Teams in allem gleich. Von Hand losen und im Blatt „Teams“ in der Spalte „Los“ eintragen: 1 für den Gewinner, 2 für den Verlierer (bei drei Teams 1, 2, 3). Die kleinere Zahl steht weiter oben, danach füllen sich die Finalspiele aus. Bei allen anderen Teams bleibt das Feld leer.'],
   ['Farben im Spielplan', 'Gelb = hier eintragen. Blau = Gruppe A, Grün = Gruppe B, Lila = Halbfinale, Grau = Platzierungsspiele, Orange = Finale.'],

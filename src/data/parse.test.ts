@@ -66,7 +66,7 @@ describe('parseTournament', () => {
       { name: 'Rot', group: 'A' }, { name: 'Blau', group: 'A' }, { name: 'Grün', group: 'B' }, { name: 'Gelb', group: 'B' },
     ]);
     expect(data.matches[0]).toEqual({
-      nr: 1, startMinutes: 840, round: 'Gruppe A', group: 'A', home: 'Rot', away: 'Blau', homeGoals: 2, awayGoals: 1, penalties: false,
+      nr: 1, startMinutes: 840, round: 'Gruppe A', group: 'A', home: 'Rot', away: 'Blau', homeGoals: 2, awayGoals: 1,
       homeSide: { team: 'Rot', label: 'Rot' }, awaySide: { team: 'Blau', label: 'Blau' },
       winner: 'Rot', loser: 'Blau', undecided: false,
     });
@@ -89,22 +89,6 @@ describe('parseTournament', () => {
     expect(t.rows.every((r) => r.lotPending)).toBe(true);
     const open = { ...base(), 'Gruppe A': groupCsv('A', ['Rot', 'Blau']).replace(/"1","A1","Rot","1"/, '"1","A1","Rot","0"') };
     expect(parseTournament(open).data.tables[0].complete).toBe(false);
-  });
-
-  it('liest n.N. nur bei K.-o.-Spielen, optional', () => {
-    const head = ['Nr.', 'Phase', 'Zeit', 'Runde', 'Code A', 'Team A', 'Code B', 'Team B', 'Tore A', 'Tore B', 'Sieger', 'Sieger-Code', 'Verlierer-Code', 'n.N.'];
-    const plan = (g: string, k: string) => csv([head,
-      ['1', 'Gruppenphase', '14:00', 'Gruppe A', '', 'Rot', '', 'Blau', '2', '1', 'Rot', '', '', g],
-      ['3', 'Halbfinale', '14:24', 'Halbfinale 1', '', 'Rot', '', 'Gelb', '6', '5', 'Rot', '', '', k]]);
-    const run = (g: string, k: string) => parseTournament({ ...base(), Spielplan: plan(g, k) });
-    expect(run('', ' X ').data.matches.map((x) => x.penalties)).toEqual([false, true]);
-    expect(run('', '1.0').data.matches[1].penalties).toBe(true);
-    expect(run('', '').data.matches[1].penalties).toBe(false);
-    expect(run('', '').warnings).toEqual([]);
-    const r = run('x', '');
-    expect(r.data.matches[0].penalties).toBe(false);
-    expect(r.warnings).toContain('Spiel 1: „n.N.“ gilt nur für K.-o.-Spiele, ignoriert.');
-    expect(parseTournament(base()).warnings).toEqual([]);
   });
 
   it('meldet ein Unentschieden im K.-o.-Spiel als unbestimmt', () => {
